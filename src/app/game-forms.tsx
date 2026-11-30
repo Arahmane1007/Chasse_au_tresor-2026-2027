@@ -16,11 +16,12 @@ function GameForm({ action, label, children }: { action: GameAction; label: stri
   );
 }
 
-export function ChefForm({ registration }: { registration: boolean }) {
+export function ChefForm({ registration, qr }: { registration: boolean; qr?: string }) {
   return (
     <GameForm action={registration ? registerAction : loginAction} label={registration ? "Créer mon compte" : "Se connecter"}>
       {(state) => (
         <>
+          {qr && <input type="hidden" name="qr" value={qr} />}
           <label>
             Pseudo
             <input
@@ -51,14 +52,17 @@ export function ChefForm({ registration }: { registration: boolean }) {
   );
 }
 
-export function TeamForm() {
+export function TeamForm({ qr }: { qr?: string }) {
   return (
     <GameForm action={createTeamAction} label="Créer l’équipe">
       {() => (
-        <label>
-          Nom de l’équipe
-          <input name="teamName" minLength={3} maxLength={48} required />
-        </label>
+        <>
+          {qr && <input type="hidden" name="qr" value={qr} />}
+          <label>
+            Nom de l’équipe
+            <input name="teamName" minLength={3} maxLength={48} required />
+          </label>
+        </>
       )}
     </GameForm>
   );

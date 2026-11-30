@@ -29,7 +29,7 @@ export async function registerLeader(username: string, password: string) {
   return leader?.id;
 }
 
-export async function authenticateLeader(username: string, password: string) {
+export async function authenticateAccount(username: string, password: string) {
   const db = database();
   const now = new Date();
   const nextWindow = new Date(now.getTime() + 10 * 60_000).toISOString();
@@ -43,7 +43,7 @@ export async function authenticateLeader(username: string, password: string) {
       eq(leaderAccounts.username, username),
       or(lte(leaderAccounts.loginWindowEndsAt, now), lt(leaderAccounts.loginAttempts, 8)),
     ))
-    .returning({ id: leaderAccounts.id, passwordHash: leaderAccounts.passwordHash });
+    .returning({ id: leaderAccounts.id, passwordHash: leaderAccounts.passwordHash, role: leaderAccounts.role });
 
   if (!leader) {
     // Laisser un coût de vérification comparable pour un pseudo inconnu ou temporairement limité.
@@ -53,5 +53,5 @@ export async function authenticateLeader(username: string, password: string) {
   if (!await verify(leader.passwordHash, password)) return undefined;
 
   await db.update(leaderAccounts).set({ loginAttempts: 0 }).where(eq(leaderAccounts.id, leader.id));
-  return leader.id;
+  return { id: leader.id, role: leader.role };
 }
