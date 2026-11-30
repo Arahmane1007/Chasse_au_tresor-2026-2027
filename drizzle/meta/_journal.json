@@ -8,6 +8,13 @@
       "when": 1796069078517,
       "tag": "0000_editions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796080389491,
+      "tag": "0001_equipes_sessions",
+      "breakpoints": true
     }
   ]
 }
