@@ -32,6 +32,17 @@ Appliquer les migrations et charger l’édition de démonstration comme indiqu�
 
 Sur le Wi-Fi de développement, ajouter `APP_ORIGIN=http://<adresse-IP-du-PC>:3000` à `.env.local`, puis lancer `npm run dev -- --hostname 0.0.0.0`. Ouvrir cette même adresse sur les deux appareils. Sur un environnement partagé, configurer l’origine HTTPS publique dans `APP_ORIGIN`.
 
+## Essayer l’énigme et le défi de démonstration
+
+Une fois les migrations appliquées et l’édition de démonstration chargée, définis `DEMO_BOSS_PASSWORD` dans ton terminal puis lance `npm run demo:jeu`. Le script lance l’édition locale, prépare le compte `boss-demo` et génère `demo-enigme.png`. Configure `APP_ORIGIN` avec l’adresse accessible sur les téléphones avant de générer le QR.
+
+1. Créer une équipe et faire rejoindre un coéquipier par le QR d’invitation.
+2. Ouvrir le QR de l’énigme depuis un téléphone et répondre **nord**. L’indice apparaît dans les deux carnets.
+3. Ouvrir un autre navigateur ou une fenêtre privée, se connecter avec `boss-demo`, choisir l’équipe et lancer le défi. Le poste et le défi en cours apparaissent dans les carnets.
+4. Choisir **Terminer sans valider** pour libérer le poste et permettre une nouvelle tentative, ou **Valider le défi** pour attribuer le fragment à l’équipe.
+
+Le carnet s’actualise toutes les cinq secondes quand il est visible, et dès le retour sur l’onglet ou à la reconnexion.
+
 ## Lancer les tests navigateur
 
 Une fois le conteneur PostgreSQL démarré, créer une base dédiée. L’exemple suivant utilise Edge s’il est installé.

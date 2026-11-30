@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "demo:jeu": "node --env-file-if-exists=.env.local scripts/demo-jeu.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

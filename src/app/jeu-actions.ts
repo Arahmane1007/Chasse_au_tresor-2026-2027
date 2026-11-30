@@ -1,25 +1,35 @@
 "use server";
 
 import { redirect, RedirectType } from "next/navigation";
-import { authenticateLeader, readCredentials, registerLeader } from "@/server/access/leaders";
+import { authenticateAccount, readCredentials, registerLeader } from "@/server/access/leaders";
 import { endSession, getSession, startSession } from "@/server/access/sessions";
+import { isId } from "@/server/progress/edition";
 import { createTeam, getJoinableTeam, getNotebook, getRegistrationEdition, readTeamName } from "@/server/teams/teams";
 
 export type ActionResult = { error: string; username?: string } | null;
 
+function departurePath(form: FormData) {
+  const qr = form.get("qr");
+  return isId(qr) ? "/depart?qr=" + qr : "/depart";
+}
+
 export async function loginAction(_: ActionResult, form: FormData): Promise<ActionResult> {
-  if (await getSession()) redirect("/depart");
+  if (await getSession()) redirect(departurePath(form));
   const credentials = readCredentials(form);
-  const leaderId = credentials?.password
-    ? await authenticateLeader(credentials.username, credentials.password)
+  const account = credentials?.password
+    ? await authenticateAccount(credentials.username, credentials.password)
     : undefined;
-  if (!leaderId) return { error: "Pseudo ou mot de passe incorrect.", username: credentials?.username };
-  await startSession({ role: "leader", leaderId });
-  redirect("/depart");
+  if (!account) return { error: "Pseudo ou mot de passe incorrect.", username: credentials?.username };
+  if (account.role === "boss") {
+    await startSession({ role: "boss", bossId: account.id });
+    redirect("/boss");
+  }
+  await startSession({ role: "leader", leaderId: account.id });
+  redirect(departurePath(form));
 }
 
 export async function registerAction(_: ActionResult, form: FormData): Promise<ActionResult> {
-  if (await getSession()) redirect("/depart");
+  if (await getSession()) redirect(departurePath(form));
   if (!await getRegistrationEdition()) return { error: "Les inscriptions sont fermées." };
   const credentials = readCredentials(form);
   if (!credentials || credentials.password.length < 12) {
@@ -28,7 +38,7 @@ export async function registerAction(_: ActionResult, form: FormData): Promise<A
   const leaderId = await registerLeader(credentials.username, credentials.password);
   if (!leaderId) return { error: "Ce pseudo est déjà utilisé. Essaie de te connecter ou choisis un autre pseudo." };
   await startSession({ role: "leader", leaderId });
-  redirect("/depart");
+  redirect(departurePath(form));
 }
 
 export async function createTeamAction(_: ActionResult, form: FormData): Promise<ActionResult> {
@@ -46,7 +56,8 @@ export async function createTeamAction(_: ActionResult, form: FormData): Promise
   if (result === "unavailable") return { error: "Impossible de créer l’équipe pour le moment. Réessaie." };
   if (result === "closed") return { error: "Les inscriptions sont fermées." };
   if (result === "duplicate_name") return { error: "Ce nom d’équipe est déjà utilisé." };
-  redirect("/carnet/" + encodeURIComponent(edition.slug));
+  const qr = form.get("qr");
+  redirect(isId(qr) ? "/enigmes/" + qr : "/carnet/" + encodeURIComponent(edition.slug));
 }
 
 export async function joinTeamAction(_: ActionResult, form: FormData): Promise<ActionResult> {
@@ -57,7 +68,7 @@ export async function joinTeamAction(_: ActionResult, form: FormData): Promise<A
 
   const session = await getSession();
   if (session) {
-    const currentTeam = await getNotebook(session, team.editionSlug);
+    const currentTeam = session.role === "boss" ? null : await getNotebook(session, team.editionSlug);
     if (currentTeam?.teamId !== team.id) {
       return { error: "Tu es déjà connecté. Déconnecte-toi avant de rejoindre cette équipe." };
     }

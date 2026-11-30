@@ -2,15 +2,17 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { database } from "../db";
-import { sessions } from "../db/schema";
+import { leaderAccounts, sessions } from "../db/schema";
 
 const cookieName = "piste_session";
 const sessionLifetime = 7 * 24 * 60 * 60;
 const opaqueToken = /^[A-Za-z0-9_-]{43}$/;
 
-export type Principal =
+export type PlayerPrincipal =
   | { role: "leader"; leaderId: string }
   | { role: "member"; teamId: string };
+
+export type Principal = PlayerPrincipal | { role: "boss"; bossId: string };
 
 function digest(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -21,10 +23,12 @@ export async function getSession(): Promise<Principal | null> {
   if (!token || !opaqueToken.test(token)) return null;
 
   const [session] = await database()
-    .select({ leaderId: sessions.leaderId, teamId: sessions.teamId })
+    .select({ leaderId: sessions.leaderId, teamId: sessions.teamId, accountRole: leaderAccounts.role })
     .from(sessions)
+    .leftJoin(leaderAccounts, eq(leaderAccounts.id, sessions.leaderId))
     .where(and(eq(sessions.tokenHash, digest(token)), gt(sessions.expiresAt, new Date())))
     .limit(1);
+  if (session?.leaderId && session.accountRole === "boss") return { role: "boss", bossId: session.leaderId };
   if (session?.leaderId) return { role: "leader", leaderId: session.leaderId };
   if (session?.teamId) return { role: "member", teamId: session.teamId };
   return null;
@@ -35,7 +39,7 @@ export async function startSession(principal: Principal) {
   const cookieStore = await cookies();
   await database().insert(sessions).values({
     tokenHash: digest(token),
-    leaderId: principal.role === "leader" ? principal.leaderId : null,
+    leaderId: principal.role === "leader" ? principal.leaderId : principal.role === "boss" ? principal.bossId : null,
     teamId: principal.role === "member" ? principal.teamId : null,
     expiresAt: new Date(Date.now() + sessionLifetime * 1000),
   });

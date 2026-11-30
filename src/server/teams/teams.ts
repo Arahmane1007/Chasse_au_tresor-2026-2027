@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
-import type { Principal } from "../access/sessions";
+import type { PlayerPrincipal } from "../access/sessions";
 import { database } from "../db";
 import { editions, teams } from "../db/schema";
 
@@ -49,12 +49,13 @@ export async function createTeam(leaderId: string, editionId: string, name: stri
   });
 }
 
-export async function getNotebook(principal: Principal, editionSlug?: string) {
+export async function getNotebook(principal: PlayerPrincipal, editionSlug?: string) {
   const member = principal.role === "member";
   const [notebook] = await database()
     .select({
       teamId: teams.id,
       teamName: teams.name,
+      editionId: editions.id,
       editionSlug: editions.slug,
       editionTitle: editions.title,
       editionStatus: editions.status,
