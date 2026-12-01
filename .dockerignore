@@ -1,0 +1,15 @@
+.git
+.next
+node_modules
+.env
+.env.*
+**/.env
+**/.env.*
+test-results
+playwright-report
+backups
+**/*.dump
+**/*.dump.gz
+demo-enigme.png
+docs/maquette
+docs/maquette.html
