@@ -1665,6 +1665,155 @@ p {
   }
 }
 
+/* ============================================================
+   QR Scanner Modal & Admin Map Picker
+   ============================================================ */
+
+.scanner-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--forest);
+  background: var(--forest);
+  color: #fffbf1;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scanner-nav-btn:hover {
+  background: var(--forest-soft);
+}
+
+.scanner-dialog {
+  width: min(460px, calc(100% - 28px));
+  padding: 1.25rem;
+  border: 1.5px solid #c9a769;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(7, 29, 23, 0.55);
+}
+
+.scanner-dialog::backdrop {
+  background: rgba(7, 25, 19, 0.74);
+  backdrop-filter: blur(3px);
+}
+
+.scanner-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.scanner-head h2 {
+  color: var(--forest);
+  font: 700 1.45rem/1.15 Georgia, serif;
+}
+
+.scanner-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #cdb98d;
+  background: var(--card);
+  color: var(--forest);
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.scanner-close:hover {
+  background: #ede4cd;
+}
+
+.scanner-viewfinder {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid var(--forest);
+  background: #0d221b;
+}
+
+.scanner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scanner-reticle {
+  position: absolute;
+  inset: 16%;
+  border: 2.5px dashed rgba(232, 187, 112, 0.88);
+  border-radius: 14px;
+  box-shadow: 0 0 0 999px rgba(13, 34, 27, 0.34);
+  pointer-events: none;
+}
+
+.scanner-status {
+  margin: 0.85rem 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.scanner-footer {
+  margin-top: 0.85rem;
+}
+
+.map-picker {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.map-picker-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+
+.map-picker-canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1.5px solid #bfa779;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ece3cc;
+  cursor: crosshair;
+}
+
+.map-picker-canvas img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.danger-divider {
+  margin-top: 0.75rem;
+  padding-top: 0.25rem;
+  border-top: 1px dashed #dfbeab;
+}
+
+.danger-divider .game-button {
+  background: transparent;
+  color: var(--danger-ink);
+  border-color: var(--danger-border);
+}
+
+.danger-divider .game-button:hover:not(:disabled) {
+  background: var(--danger-light);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

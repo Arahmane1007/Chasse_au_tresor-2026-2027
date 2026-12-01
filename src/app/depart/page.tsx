@@ -7,6 +7,7 @@ import { hyeneCarte as hyene } from "@/app/stickers";
 import { ChefForm, TeamForm } from "../game-forms";
 import { SplitPage } from "../game-ui";
 import { logoutAction } from "../jeu-actions";
+import { QrScannerButton } from "../qr-scanner";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +86,10 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
         <p><Link className="game-link" href={login}>J’ai déjà un compte</Link></p>
       ) : (
         <>
-          {edition && <p><Link className="game-link" href={inscriptionUrl}>Créer un compte de chef</Link></p>}
+          <div className="game-actions" style={{ marginBottom: "0.5rem" }}>
+            {edition && <Link className="game-link" href={inscriptionUrl}>Créer un compte de chef</Link>}
+            <QrScannerButton label="Scanner un QR" variant="secondary" />
+          </div>
           <p className="callout">
             <strong>Tu es coéquipier&nbsp;?</strong> Ouvre le lien ou scanne le QR donné par ton chef.
           </p>

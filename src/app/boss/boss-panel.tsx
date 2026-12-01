@@ -9,6 +9,10 @@ type Post = NonNullable<Awaited<ReturnType<typeof getBossDashboard>>>;
 type Command = { action: "start"; postId: string; teamId: string; attemptId: string }
   | { action: "finish"; attemptId: string; outcome: Outcome };
 
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
 function newAttemptId() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
 
@@ -23,6 +27,7 @@ function newAttemptId() {
 export function BossPanel({ post }: { post: Post }) {
   const [attempt, setAttempt] = useState(post.attempt);
   const [completed, setCompleted] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
   const [receipt, setReceipt] = useState<string>();
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -30,6 +35,10 @@ export function BossPanel({ post }: { post: Post }) {
   const [refreshing, refresh] = useTransition();
   const router = useRouter();
   const choices = post.choices.filter((team) => !completed.includes(team.id));
+  const needle = normalizeSearch(query);
+  const filteredChoices = needle
+    ? choices.filter((team) => normalizeSearch(team.name).includes(needle))
+    : choices;
 
   async function send(command: Command) {
     if (pending || refreshing) return;
@@ -46,6 +55,7 @@ export function BossPanel({ post }: { post: Post }) {
 
       if (command.action === "start" && result.attempt) {
         setAttempt(result.attempt);
+        setQuery("");
         return;
       }
 
@@ -124,13 +134,24 @@ export function BossPanel({ post }: { post: Post }) {
         ) : choices.length ? (
           <form className="game-form" method="post" onSubmit={launch}>
             <label>
+              Rechercher une équipe
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Filtrer par nom d’équipe…"
+              />
+            </label>
+            <label>
               Équipe arrivée
               <select name="team" defaultValue="" required>
-                <option value="" disabled>Choisir son nom</option>
-                {choices.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+                <option value="" disabled>
+                  {filteredChoices.length ? "Choisir son nom" : "Aucune équipe trouvée"}
+                </option>
+                {filteredChoices.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
               </select>
             </label>
-            <button className="game-button game-button-full" disabled={pending || refreshing}>
+            <button className="game-button game-button-full" disabled={pending || refreshing || filteredChoices.length === 0}>
               Lancer le défi
             </button>
           </form>

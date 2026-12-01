@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/server/access/sessions";
 import { createStaffInvitation, resendStaffInvitation } from "@/server/access/staff-invitations";
 import {
-  assignPost, createDraft, declined, editDraft, launchDraft, resetTeamLeader, storePost, storeRiddle,
+  assignPost, createDraft, declined, editDraft, launchDraft, removePost, removeRiddle, resetTeamLeader, storePost, storeRiddle,
 } from "@/server/edition/admin";
 import { isId } from "@/server/progress/edition";
 import { readEditionSlug } from "@/server/teams/teams";
@@ -94,6 +94,13 @@ export async function saveRiddle(editionId: string, riddleId: string | null, _: 
   });
 }
 
+export async function deleteRiddle(editionId: string, riddleId: string) {
+  return adminCommand(async () => {
+    if (!isId(editionId) || !isId(riddleId)) return declined("Énigme introuvable.");
+    return removeRiddle(editionId, riddleId);
+  });
+}
+
 export async function savePost(editionId: string, postId: string | null, _: ActionResult, form: FormData) {
   return adminCommand(async () => {
     const name = text(form, "name", 100);
@@ -113,6 +120,13 @@ export async function savePost(editionId: string, postId: string | null, _: Acti
     return storePost(editionId, postId, {
       name, challenge, fragment, location, mapX, mapY, fragmentOrder, bossId, requiredForFinale: form.has("required"),
     });
+  });
+}
+
+export async function deletePost(editionId: string, postId: string) {
+  return adminCommand(async () => {
+    if (!isId(editionId) || !isId(postId)) return declined("Poste introuvable.");
+    return removePost(editionId, postId);
   });
 }
 

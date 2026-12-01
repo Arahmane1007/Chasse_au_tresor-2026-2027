@@ -111,8 +111,12 @@ export function SharedProgress({ edition, initial, children }: { edition: string
               <span className="pill-dot" aria-hidden="true" />
               Ton défi en cours
             </span>
-            <h2>{activeChallengePost.name}</h2>
-            {activeChallengePost.location && <p className="post-location">{activeChallengePost.location}</p>}
+            <h2>Actuellement en défi · {activeChallengePost.name}</h2>
+            <p className="post-location">
+              {activeChallengePost.bossName && <>Boss : <strong>{activeChallengePost.bossName}</strong></>}
+              {activeChallengePost.bossName && activeChallengePost.location && " · "}
+              {activeChallengePost.location}
+            </p>
             <p className="challenge-instruction">{activeChallengePost.currentChallenge}</p>
           </div>
         </section>
@@ -157,13 +161,13 @@ export function SharedProgress({ edition, initial, children }: { edition: string
               <>
                 <p className="eyebrow">Dernière étape</p>
                 <h2>Finale débloquée</h2>
-                <p style={{ marginBottom: 0 }}>Assemble tes fragments et présente ta réponse au boss final dans la chambre indiquée par tes indices.</p>
+                <p style={{ marginBottom: 0 }}>Assemble tes fragments de phrase et utilise tes indices de lieu pour rejoindre le boss final.</p>
               </>
             ) : (
               <>
                 <p className="eyebrow">Objectif final</p>
                 <h2>Finale verrouillée</h2>
-                <p style={{ marginBottom: 0 }}>Récupère les indices et les fragments requis pour accéder à la finale.</p>
+                <p style={{ marginBottom: 0 }}>Récupère les indices de lieu (QR codes) et les fragments de phrase (défis de boss) requis pour accéder à la finale.</p>
               </>
             )}
           </div>
@@ -182,7 +186,7 @@ export function SharedProgress({ edition, initial, children }: { edition: string
 
         <dl className="progress-grid">
           <div className="counter-card">
-            <dt>Énigmes résolues</dt>
+            <dt>Énigmes QR résolues</dt>
             <dd>
               <span>{progress.clues.length}</span>
               {riddlesMax > 0 && <span className="counter-total">/ {riddlesMax}</span>}
@@ -194,7 +198,7 @@ export function SharedProgress({ edition, initial, children }: { edition: string
             )}
           </div>
           <div className="counter-card">
-            <dt>Défis validés</dt>
+            <dt>Défis de boss validés</dt>
             <dd>
               <span>{progress.fragments.length}</span>
               {postsMax > 0 && <span className="counter-total">/ {postsMax}</span>}
@@ -208,12 +212,14 @@ export function SharedProgress({ edition, initial, children }: { edition: string
         </dl>
 
         {progress.clues.length === 0 && progress.fragments.length === 0 ? (
-          <p className="callout">Les indices et les fragments collectés par ton équipe apparaîtront ici dès votre première découverte.</p>
+          <p className="callout">
+            Les <strong>indices de lieu</strong> (obtenus via les QR codes) et les <strong>fragments de phrase</strong> (gagnés face aux boss) apparaîtront ici dès votre première découverte.
+          </p>
         ) : (
           <div className="notebook-grid">
             <div className="notebook-column">
               <h3>
-                <span>Indices</span>
+                <span>Indices de lieu</span>
                 <span className="pill pill-gold">{progress.clues.length}</span>
               </h3>
               {progress.clues.length > 0 ? (
@@ -232,7 +238,7 @@ export function SharedProgress({ edition, initial, children }: { edition: string
 
             <div className="notebook-column">
               <h3>
-                <span>Fragments</span>
+                <span>Fragments de phrase</span>
                 <span className="pill pill-available">{progress.fragments.length}</span>
               </h3>
               {progress.fragments.length > 0 ? (
@@ -245,7 +251,7 @@ export function SharedProgress({ edition, initial, children }: { edition: string
                   ))}
                 </ul>
               ) : (
-                <p className="game-hint" style={{ margin: 0 }}>Réussis les défis de boss pour collecter les fragments de la phrase finale.</p>
+                <p className="game-hint" style={{ margin: 0 }}>Remporte les défis de boss pour obtenir les fragments de la phrase finale.</p>
               )}
             </div>
           </div>

@@ -89,6 +89,15 @@ export function storeRiddle(editionId: string, id: string | null, details: Riddl
   });
 }
 
+export function removeRiddle(editionId: string, id: string) {
+  return inPreparation(editionId, async (tx) => {
+    const [deleted] = await tx.delete(riddles)
+      .where(and(eq(riddles.id, id), eq(riddles.editionId, editionId)))
+      .returning({ id: riddles.id });
+    return deleted ? accepted("Énigme supprimée.") : declined("Cette énigme ne fait pas partie de l’édition.");
+  });
+}
+
 export function storePost(editionId: string, id: string | null, details: PostDetails) {
   return inPreparation(editionId, async (tx) => {
     if (details.bossId) {
@@ -105,6 +114,17 @@ export function storePost(editionId: string, id: string | null, details: PostDet
       await tx.insert(bossPosts).values({ editionId, ...details });
     }
     return accepted("Poste enregistré.");
+  });
+}
+
+export function removePost(editionId: string, id: string) {
+  return inPreparation(editionId, async (tx) => {
+    await tx.update(teams).set({ firstPostId: null })
+      .where(and(eq(teams.editionId, editionId), eq(teams.firstPostId, id)));
+    const [deleted] = await tx.delete(bossPosts)
+      .where(and(eq(bossPosts.id, id), eq(bossPosts.editionId, editionId)))
+      .returning({ id: bossPosts.id });
+    return deleted ? accepted("Poste supprimé.") : declined("Ce poste ne fait pas partie de l’édition.");
   });
 }
 

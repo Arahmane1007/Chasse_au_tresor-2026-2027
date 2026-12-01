@@ -6,10 +6,11 @@ import { getStandings } from "@/server/standings/standings";
 import { CampusMap } from "../campus-map";
 import { FinalePanel } from "../finale/finale-panel";
 import {
-  assignFirstPost, createEdition, inviteStaff, launchEdition, resendStaff,
+  assignFirstPost, createEdition, deletePost, deleteRiddle, inviteStaff, launchEdition, resendStaff,
   resetLeader, savePost, saveRiddle, updateEdition,
 } from "./actions";
 import { AdminForm, RefreshPilotage } from "./form";
+import { PostMapCoords } from "./map-picker";
 import styles from "./admin.module.css";
 
 type Overview = Awaited<ReturnType<typeof getAdminOverview>>;
@@ -79,11 +80,7 @@ function PostFields({ post, bosses }: { post?: Post; bosses: StaffList }) {
         <label>Ordre du fragment<input type="number" name="fragmentOrder" min={1} max={10000} defaultValue={post?.fragmentOrder ?? ""} /></label>
       </div>
       <label>Emplacement<input name="location" defaultValue={post?.location ?? ""} maxLength={160} /></label>
-      <div className={styles.fieldRow}>
-        <label>Position horizontale (%)<input type="number" name="mapX" min={0} max={100} defaultValue={post?.mapX ?? ""} /></label>
-        <label>Position verticale (%)<input type="number" name="mapY" min={0} max={100} defaultValue={post?.mapY ?? ""} /></label>
-      </div>
-      <p className="game-hint">Mesure depuis le bord gauche et le haut de la carte. Renseigne les deux positions pour afficher le repère.</p>
+      <PostMapCoords defaultX={post?.mapX} defaultY={post?.mapY} />
       <label>Boss affecté
         <select name="bossId" defaultValue={post?.bossId ?? ""}>
           <option value="">À affecter</option>
@@ -141,9 +138,14 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
           {overview.riddles.map((riddle) => (
             <RecordForm key={riddle.id} title={riddle.title}>
               {editable ? (
-                <AdminForm action={saveRiddle.bind(null, edition.id, riddle.id)} label="Enregistrer l’énigme">
-                  <RiddleFields riddle={riddle} />
-                </AdminForm>
+                <>
+                  <AdminForm action={saveRiddle.bind(null, edition.id, riddle.id)} label="Enregistrer l’énigme">
+                    <RiddleFields riddle={riddle} />
+                  </AdminForm>
+                  <div className="danger-divider">
+                    <AdminForm action={deleteRiddle.bind(null, edition.id, riddle.id)} label="Supprimer cette énigme" />
+                  </div>
+                </>
               ) : (
                 <>
                   <p>{riddle.prompt}</p>
@@ -175,9 +177,14 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
           {overview.posts.map((post) => (
             <RecordForm key={post.id} title={post.name} id={`poste-${post.id}`}>
               {editable ? (
-                <AdminForm action={savePost.bind(null, edition.id, post.id)} label="Enregistrer le poste">
-                  <PostFields post={post} bosses={bosses} />
-                </AdminForm>
+                <>
+                  <AdminForm action={savePost.bind(null, edition.id, post.id)} label="Enregistrer le poste">
+                    <PostFields post={post} bosses={bosses} />
+                  </AdminForm>
+                  <div className="danger-divider">
+                    <AdminForm action={deletePost.bind(null, edition.id, post.id)} label="Supprimer ce poste" />
+                  </div>
+                </>
               ) : (
                 <>
                   <p>{post.challenge}</p>

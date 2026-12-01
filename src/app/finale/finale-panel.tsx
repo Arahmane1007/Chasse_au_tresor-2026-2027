@@ -7,6 +7,10 @@ import { sendGameCommand } from "../game-request";
 type Decision = { action: "close"; editionId: string } | { action: "arrive"; editionId: string; teamId: string };
 const decisionChanged = "piste-finale-decision";
 
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
 function subscribe(callback: () => void) {
   window.addEventListener(decisionChanged, callback);
   return () => window.removeEventListener(decisionChanged, callback);
@@ -42,6 +46,7 @@ export function FinalePanel({ accountId, editionId, open, canValidate, candidate
   const [refreshing, refresh] = useTransition();
   const [pending, setPending] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  const [query, setQuery] = useState("");
   const [error, setError] = useState<string>();
   const [receipt, setReceipt] = useState<string>();
   const [localDecision, setLocalDecision] = useState<Decision>();
@@ -49,6 +54,10 @@ export function FinalePanel({ accountId, editionId, open, canValidate, candidate
   const stored = useSyncExternalStore(subscribe, () => storedDecision(storageKey), () => null);
   const uncertain = localDecision ?? parseDecision(stored);
   const busy = pending || refreshing;
+  const needle = normalizeSearch(query);
+  const filteredCandidates = needle
+    ? candidates.filter((team) => normalizeSearch(team.name).includes(needle))
+    : candidates;
 
   function remember(decision?: Decision) {
     setLocalDecision(decision);
@@ -77,6 +86,7 @@ export function FinalePanel({ accountId, editionId, open, canValidate, candidate
 
       setReceipt(decision.action === "arrive" ? "Arrivée enregistrée" : "Édition clôturée");
       setConfirmClose(false);
+      setQuery("");
       refresh(() => router.refresh());
       return true;
     } catch {
@@ -124,16 +134,29 @@ export function FinalePanel({ accountId, editionId, open, canValidate, candidate
               {candidates.length ? (
                 <form className="game-form" method="post" onSubmit={validate} aria-busy={busy}>
                   <label>
+                    Rechercher une équipe
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Filtrer par nom d’équipe…"
+                    />
+                  </label>
+                  <label>
                     Équipe arrivée
                     <select name="team" required defaultValue="">
-                      <option value="" disabled>Choisir une équipe prête</option>
-                      {candidates.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+                      <option value="" disabled>
+                        {filteredCandidates.length ? "Choisir une équipe prête" : "Aucune équipe trouvée"}
+                      </option>
+                      {filteredCandidates.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
                     </select>
                   </label>
                   <label className="game-checkbox">
                     <input type="checkbox" name="oral" required /> La réponse orale est correcte
                   </label>
-                  <button className="game-button game-button-full" disabled={busy}>Valider l’arrivée</button>
+                  <button className="game-button game-button-full" disabled={busy || filteredCandidates.length === 0}>
+                    Valider l’arrivée
+                  </button>
                 </form>
               ) : (
                 <p className="game-hint">Aucune équipe prête à valider son arrivée.</p>

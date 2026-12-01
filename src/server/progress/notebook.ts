@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { database } from "../db";
-import { bossAttempts, bossPosts, editions, riddles, riddleSolutions, teams } from "../db/schema";
+import { bossAttempts, bossPosts, editions, leaderAccounts, riddles, riddleSolutions, teams } from "../db/schema";
 import { getFinaleState, hasFinalePhrase } from "../edition/finale";
 
 const activeAttempt = alias(bossAttempts, "active_attempt");
@@ -29,8 +29,10 @@ export async function getProgress(teamId: string, editionId: string) {
       ? await tx.select({
         id: bossPosts.id, name: bossPosts.name, challenge: bossPosts.challenge, location: bossPosts.location,
         mapX: bossPosts.mapX, mapY: bossPosts.mapY, activeTeam: activeAttempt.teamId, completed: success.id,
+        bossName: leaderAccounts.username,
       })
         .from(bossPosts)
+        .leftJoin(leaderAccounts, eq(leaderAccounts.id, bossPosts.bossId))
         .leftJoin(activeAttempt, and(eq(activeAttempt.postId, bossPosts.id), eq(activeAttempt.status, "active")))
         .leftJoin(success, and(eq(success.postId, bossPosts.id), eq(success.status, "succeeded"), eq(success.teamId, teamId)))
         .where(eq(bossPosts.editionId, editionId)).orderBy(asc(bossPosts.name))
@@ -52,6 +54,7 @@ export async function getProgress(teamId: string, editionId: string) {
       posts: posts.map((post) => ({
         id: post.id,
         name: post.name,
+        bossName: post.bossName,
         location: post.location,
         mapX: post.mapX,
         mapY: post.mapY,
