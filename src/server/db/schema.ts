@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export const editionStatus = pgEnum("edition_status", [
   "preparation",
@@ -14,6 +14,8 @@ export const editions = pgTable(
     slug: text("slug").notNull().unique(),
     title: text("title").notNull(),
     status: editionStatus("status").notNull().default("preparation"),
+    finalePhrase: text("finale_phrase"),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
   },
   (edition) => [
     uniqueIndex("editions_single_in_progress")
@@ -22,7 +24,7 @@ export const editions = pgTable(
   ],
 );
 
-export const accountRole = pgEnum("account_role", ["leader", "boss"]);
+export const accountRole = pgEnum("account_role", ["leader", "boss", "final_boss", "admin"]);
 
 export const leaderAccounts = pgTable("leader_accounts", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -70,6 +72,7 @@ export const riddles = pgTable("riddles", {
   prompt: text("prompt").notNull(),
   answers: text("answers").array().notNull(),
   clue: text("clue").notNull(),
+  requiredForFinale: boolean("required_for_finale").default(true).notNull(),
 }, (riddle) => [
   unique("riddles_id_edition_unique").on(riddle.id, riddle.editionId),
 ]);
@@ -93,6 +96,7 @@ export const bossPosts = pgTable("boss_posts", {
   name: text("name").notNull(),
   challenge: text("challenge").notNull(),
   fragment: text("fragment").notNull(),
+  requiredForFinale: boolean("required_for_finale").default(true).notNull(),
 }, (post) => [
   unique("boss_posts_id_edition_unique").on(post.id, post.editionId),
   unique("boss_posts_edition_boss_unique").on(post.editionId, post.bossId),
@@ -117,4 +121,15 @@ export const bossAttempts = pgTable("boss_attempts", {
   index("boss_attempts_team_idx").on(attempt.teamId),
   check("boss_attempts_fragment_requires_success", sql`(${attempt.status} = 'succeeded') = (${attempt.fragment} IS NOT NULL)`),
   check("boss_attempts_active_has_no_end", sql`(${attempt.status} = 'active') = (${attempt.endedAt} IS NULL)`),
+]);
+
+export const arrivals = pgTable("arrivals", {
+  arrivalOrder: integer("arrival_order").primaryKey().generatedAlwaysAsIdentity(),
+  editionId: uuid("edition_id").notNull(),
+  teamId: uuid("team_id").notNull().unique(),
+  validatedBy: uuid("validated_by").notNull().references(() => leaderAccounts.id),
+  validatedAt: timestamp("validated_at", { withTimezone: true }).default(sql`clock_timestamp()`).notNull(),
+}, (arrival) => [
+  foreignKey({ columns: [arrival.teamId, arrival.editionId], foreignColumns: [teams.id, teams.editionId] }),
+  index("arrivals_edition_idx").on(arrival.editionId, arrival.arrivalOrder),
 ]);

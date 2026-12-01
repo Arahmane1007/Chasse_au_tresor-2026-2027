@@ -1,5 +1,6 @@
 import { appOrigin } from "@/server/access/origin";
-import { getSession } from "@/server/access/sessions";
+import { getSession, isFinaleOfficial } from "@/server/access/sessions";
+import { closeEdition, confirmArrival } from "@/server/edition/finale";
 import { finishBossAttempt, startBossAttempt } from "@/server/progress/boss";
 import { isId, refused } from "@/server/progress/edition";
 import { getProgress } from "@/server/progress/notebook";
@@ -21,7 +22,7 @@ function sendResult(result: { ok: true } | { ok: false; status: number }) {
 export async function GET(request: Request) {
   const session = await getSession();
   if (!session) return gameError(401, "Connecte-toi pour ouvrir ton carnet.");
-  if (session.role === "boss") return gameError(403, "Ton compte est rattaché à un poste.");
+  if (session.role === "boss" || isFinaleOfficial(session)) return gameError(403, "Cet espace est réservé aux équipes.");
   const slug = new URL(request.url).searchParams.get("edition");
   if (!slug) return gameError(400, "Indique l’édition de ton carnet.");
   const notebook = await getNotebook(session, slug);
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
   if (!command || typeof command !== "object") return gameError(400, "Commande invalide.");
 
   if (command.action === "answer") {
-    if (session.role === "boss") return gameError(403, "Seule une équipe peut répondre.");
+    if (session.role === "boss" || isFinaleOfficial(session)) return gameError(403, "Seule une équipe peut répondre.");
     if (!isId(command.riddleId) || typeof command.answer !== "string" || command.answer.length > 256) {
       return gameError(400, "Saisis une réponse de 256 caractères au maximum.");
     }
@@ -58,6 +59,13 @@ export async function POST(request: Request) {
     if (command.action === "finish" && isId(command.attemptId) && (command.outcome === "succeeded" || command.outcome === "ended")) {
       return sendResult(await finishBossAttempt(session.bossId, command.attemptId, command.outcome));
     }
+  }
+
+  if (command.action === "arrive" || command.action === "close") {
+    if (!isFinaleOfficial(session)) return gameError(403, "Cette commande est réservée aux responsables de la finale.");
+    if (command.confirmed !== true || !isId(command.editionId)) return gameError(400, "Confirme cette action pour continuer.");
+    if (command.action === "close") return sendResult(await closeEdition(command.editionId));
+    if (isId(command.teamId)) return sendResult(await confirmArrival(session, command.editionId, command.teamId));
   }
 
   return gameError(400, "Commande invalide.");

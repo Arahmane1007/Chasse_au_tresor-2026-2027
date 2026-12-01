@@ -34,12 +34,14 @@ Sur le Wi-Fi de développement, ajouter `APP_ORIGIN=http://<adresse-IP-du-PC>:30
 
 ## Essayer l’énigme et le défi de démonstration
 
-Une fois les migrations appliquées et l’édition de démonstration chargée, définis `DEMO_BOSS_PASSWORD` dans ton terminal puis lance `npm run demo:jeu`. Le script lance l’édition locale, prépare le compte `boss-demo` et génère `demo-enigme.png`. Configure `APP_ORIGIN` avec l’adresse accessible sur les téléphones avant de générer le QR.
+Une fois les migrations appliquées et l’édition de démonstration chargée, définis `DEMO_BOSS_PASSWORD` dans ton terminal puis lance `npm run demo:jeu`. Le script lance l’édition locale, prépare les comptes `boss-demo`, `finale-demo` et `admin-demo` avec ce mot de passe de démonstration et génère `demo-enigme.png`. Configure `APP_ORIGIN` avec l’adresse accessible sur les téléphones avant de générer le QR.
 
 1. Créer une équipe et faire rejoindre un coéquipier par le QR d’invitation.
 2. Ouvrir le QR de l’énigme depuis un téléphone et répondre **nord**. L’indice apparaît dans les deux carnets.
 3. Ouvrir un autre navigateur ou une fenêtre privée, se connecter avec `boss-demo`, choisir l’équipe et lancer le défi. Le poste et le défi en cours apparaissent dans les carnets.
 4. Choisir **Terminer sans valider** pour libérer le poste et permettre une nouvelle tentative, ou **Valider le défi** pour attribuer le fragment à l’équipe.
+5. Lorsque le carnet affiche **Finale débloquée**, se connecter avec `finale-demo`, écouter la réponse **BOUSSOLE**, puis confirmer la bonne réponse et valider l’arrivée.
+6. Consulter le classement provisoire avec `finale-demo` ou `admin-demo`. Choisir **Clôturer l’édition**, puis confirmer pour publier le classement.
 
 Le carnet s’actualise toutes les cinq secondes quand il est visible, et dès le retour sur l’onglet ou à la reconnexion.
 

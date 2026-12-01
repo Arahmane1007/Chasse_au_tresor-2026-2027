@@ -4,9 +4,9 @@ import { editions } from "../db/schema";
 
 export type GameTransaction = Parameters<Parameters<ReturnType<typeof database>["transaction"]>[0]>[0];
 
-export async function lockEdition(tx: GameTransaction, editionId: string) {
+export async function lockEdition(tx: GameTransaction, editionId: string, mode: "share" | "update" = "share") {
   const [edition] = await tx.select({ status: editions.status }).from(editions)
-    .where(eq(editions.id, editionId)).for("share");
+    .where(eq(editions.id, editionId)).for(mode);
   return edition?.status;
 }
 

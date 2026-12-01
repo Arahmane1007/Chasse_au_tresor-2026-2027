@@ -12,7 +12,12 @@ export type PlayerPrincipal =
   | { role: "leader"; leaderId: string }
   | { role: "member"; teamId: string };
 
-export type Principal = PlayerPrincipal | { role: "boss"; bossId: string };
+export type FinaleOfficial = { role: "final_boss" | "admin"; accountId: string };
+export type Principal = PlayerPrincipal | { role: "boss"; bossId: string } | FinaleOfficial;
+
+export function isFinaleOfficial(session: Principal | null): session is FinaleOfficial {
+  return session?.role === "final_boss" || session?.role === "admin";
+}
 
 function digest(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -29,6 +34,9 @@ export async function getSession(): Promise<Principal | null> {
     .where(and(eq(sessions.tokenHash, digest(token)), gt(sessions.expiresAt, new Date())))
     .limit(1);
   if (session?.leaderId && session.accountRole === "boss") return { role: "boss", bossId: session.leaderId };
+  if (session?.leaderId && (session.accountRole === "final_boss" || session.accountRole === "admin")) {
+    return { role: session.accountRole, accountId: session.leaderId };
+  }
   if (session?.leaderId) return { role: "leader", leaderId: session.leaderId };
   if (session?.teamId) return { role: "member", teamId: session.teamId };
   return null;
@@ -39,7 +47,9 @@ export async function startSession(principal: Principal) {
   const cookieStore = await cookies();
   await database().insert(sessions).values({
     tokenHash: digest(token),
-    leaderId: principal.role === "leader" ? principal.leaderId : principal.role === "boss" ? principal.bossId : null,
+    leaderId: principal.role === "leader" ? principal.leaderId
+      : principal.role === "boss" ? principal.bossId
+        : isFinaleOfficial(principal) ? principal.accountId : null,
     teamId: principal.role === "member" ? principal.teamId : null,
     expiresAt: new Date(Date.now() + sessionLifetime * 1000),
   });

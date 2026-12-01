@@ -2,13 +2,17 @@ import { and, asc, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { database } from "../db";
 import { bossAttempts, bossPosts, editions, riddles, riddleSolutions } from "../db/schema";
+import { getFinaleState, hasFinalePhrase } from "../edition/finale";
 
 const activeAttempt = alias(bossAttempts, "active_attempt");
 const success = alias(bossAttempts, "team_success");
 
 export async function getProgress(teamId: string, editionId: string) {
   return database().transaction(async (tx) => {
-    const [edition] = await tx.select({ status: editions.status }).from(editions).where(eq(editions.id, editionId));
+    const [edition] = await tx.select({
+      status: editions.status,
+      finalePhrase: editions.finalePhrase,
+    }).from(editions).where(eq(editions.id, editionId));
     const editionStatus = edition?.status ?? "closed";
     const clues = await tx.select({ id: riddles.id, title: riddles.title, clue: riddleSolutions.clue })
       .from(riddleSolutions)
@@ -27,8 +31,10 @@ export async function getProgress(teamId: string, editionId: string) {
         .where(eq(bossPosts.editionId, editionId)).orderBy(asc(bossPosts.name))
       : [];
 
+    const finale = await getFinaleState(tx, editionId, teamId, editionStatus === "in_progress" && hasFinalePhrase(edition?.finalePhrase));
     return {
       editionStatus,
+      finale,
       clues,
       fragments,
       posts: posts.map((post) => ({

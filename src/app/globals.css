@@ -136,7 +136,7 @@ h1 {
   font-weight: 600;
 }
 
-.game-form input:not([type="hidden"]),
+.game-form input:not([type="hidden"], [type="checkbox"]),
 .game-form select {
   box-sizing: border-box;
   width: 100%;
@@ -203,4 +203,42 @@ h1 {
 
 .game li {
   overflow-wrap: anywhere;
+}
+
+.game-form .game-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.game-checkbox input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: #17392b;
+}
+
+.standings {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.standings :is(th, td) {
+  border-bottom: 1px solid #d8caab;
+  padding: 0.65rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.standings :is(th, td):last-child {
+  text-align: right;
+}
+
+.standings th[scope="row"] {
+  overflow-wrap: anywhere;
+}
+
+.standings small {
+  display: block;
+  font-weight: 400;
+  color: #526357;
 }
