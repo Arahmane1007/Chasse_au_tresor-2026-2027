@@ -78,3 +78,4 @@ Pour utiliser le Chromium de Playwright, installer le navigateur avec `npx playw
 - [Conception technique V1](docs/La%20Piste%20de%20la%20Hy%C3%A8ne%20%E2%80%94%20Conception%20technique%20V1.md)
 - [Plan du premier parcours jouable](docs/Plan-demarrage-premier-parcours.md)
 - [Stratégie d’implémentation en six lots](docs/Strategie-implementation.md)
+- [Préproduction Dokploy, restauration, charge et recette sur deux téléphones](docs/Preproduction-Dokploy.md)
