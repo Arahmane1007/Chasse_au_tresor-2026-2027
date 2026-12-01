@@ -99,12 +99,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           )}
 
           <div className={styles.workspace}>
-            {tab === "edition" && <NewEdition key={editionId} />}
-            {edition && tab === "edition" && <EditionTab key={edition.id} edition={edition} overview={overview} staff={staff} />}
-            {edition && tab === "equipes" && <TeamsTab key={edition.id} edition={edition} overview={overview} />}
-            {tab === "boss" && <BossTab key={editionId} edition={edition} posts={overview.posts} staff={staff} />}
+            {tab === "edition" && <NewEdition key={`new-${editionId ?? "none"}`} />}
+            {edition && tab === "edition" && <EditionTab key={`edition-${edition.id}`} edition={edition} overview={overview} staff={staff} />}
+            {edition && tab === "equipes" && <TeamsTab key={`equipes-${edition.id}`} edition={edition} overview={overview} />}
+            {tab === "boss" && <BossTab key={`boss-${editionId ?? "none"}`} edition={edition} posts={overview.posts} staff={staff} />}
             {edition && tab === "pilotage" && (
-              <PilotageTab key={edition.id} edition={edition} overview={overview} staff={staff} accountId={session.accountId} />
+              <PilotageTab key={`pilotage-${edition.id}`} edition={edition} overview={overview} staff={staff} accountId={session.accountId} />
             )}
             {!edition && tab !== "boss" && (
               <section className={styles.section}>
