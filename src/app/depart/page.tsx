@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { getSession, isFinaleOfficial } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
 import { getNotebook, getRegistrationEdition, readEditionSlug } from "@/server/teams/teams";
+import { hyeneCarte as hyene } from "@/app/stickers";
 import { ChefForm, TeamForm } from "../game-forms";
-import { GamePage } from "../game-ui";
+import { SplitPage } from "../game-ui";
 import { logoutAction } from "../jeu-actions";
+import { QrScannerButton } from "../qr-scanner";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,8 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
   if (qr) query.set("qr", qr);
   const login = query.size ? "/depart?" + query.toString() : "/depart";
   query.set("mode", "inscription");
+  const inscriptionUrl = "/depart?" + query.toString();
+
   if (session?.role === "boss") redirect("/boss");
   if (isFinaleOfficial(session)) redirect("/finale");
 
@@ -31,35 +35,66 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
 
     if (edition && session.role === "leader") {
       return (
-        <GamePage title="Créer ton équipe">
-          <p>Choisis le nom que les organisateurs utiliseront pendant la chasse.</p>
+        <SplitPage
+          sticker={hyene}
+          stickerAlt="La hyène tient une carte et une boussole."
+          topbarRight={<form action={logoutAction}><button className="topbar-button">Se déconnecter</button></form>}
+        >
+          <p className="eyebrow">Étape 2 · Nom d’équipe</p>
+          <h1>Créer ton équipe</h1>
+          <p className="lede">Choisis le nom que les organisateurs et les boss utiliseront pendant la chasse.</p>
           <TeamForm qr={qr} edition={edition.slug} />
-          <form action={logoutAction}><button className="game-link">Se déconnecter</button></form>
-        </GamePage>
+        </SplitPage>
       );
     }
 
     return (
-      <GamePage title="Départ de la chasse">
-        <p>Les inscriptions sont fermées.</p>
-        <form action={logoutAction}><button className="game-link">Se déconnecter</button></form>
-      </GamePage>
+      <SplitPage
+        sticker={hyene}
+        stickerAlt="La hyène tient une carte et une boussole."
+        topbarRight={<form action={logoutAction}><button className="topbar-button">Se déconnecter</button></form>}
+      >
+        <p className="eyebrow">Inscriptions</p>
+        <h1>Départ de la chasse</h1>
+        <p className="lede">Les inscriptions sont fermées.</p>
+      </SplitPage>
     );
   }
 
   const registration = params.mode === "inscription" && Boolean(edition);
   return (
-    <GamePage title={registration ? "Créer ton compte de chef" : "Connexion à la chasse"}>
-      {selected && edition && <p>{edition.title}</p>}
+    <SplitPage
+      sticker={hyene}
+      stickerAlt="La hyène tient une carte et une boussole."
+    >
+      <p className="eyebrow">{registration ? "Compte du chef" : "Accès à la chasse"}</p>
+      <h1>{registration ? "Créer ton compte de chef" : "Connexion à la chasse"}</h1>
+      {selected && edition && <p className="pill pill-gold" style={{ marginBottom: "0.75rem" }}>{edition.title}</p>}
+      <p className="lede">
+        {registration
+          ? "Ton compte te permet de créer ton équipe et de la retrouver sur un autre téléphone."
+          : "Connecte-toi en tant que chef d’équipe, boss ou organisateur."}
+      </p>
+      {edition && (
+        <nav className="mode-switch" aria-label="Mode d’accès">
+          <Link href={login} aria-current={!registration ? "page" : undefined}>Connexion</Link>
+          <Link href={inscriptionUrl} aria-current={registration ? "page" : undefined}>Inscription chef</Link>
+        </nav>
+      )}
       <ChefForm key={String(registration)} registration={registration} qr={qr} edition={selected} />
       {registration ? (
-        <p><Link href={login}>J’ai déjà un compte</Link></p>
+        <p><Link className="game-link" href={login}>J’ai déjà un compte</Link></p>
       ) : (
         <>
-          {edition && <p><Link href={"/depart?" + query.toString()}>Créer un compte de chef</Link></p>}
-          <p className="game-hint">Tu es coéquipier ? Ouvre le lien ou scanne le QR donné par ton chef.</p>
+          <div className="game-actions" style={{ marginBottom: "0.5rem" }}>
+            {edition && <Link className="game-link" href={inscriptionUrl}>Créer un compte de chef</Link>}
+            <QrScannerButton label="Scanner un QR" variant="secondary" />
+          </div>
+          <p className="callout">
+            <strong>Tu es coéquipier&nbsp;?</strong> Ouvre le lien ou scanne le QR donné par ton chef.
+          </p>
         </>
       )}
-    </GamePage>
+    </SplitPage>
   );
 }

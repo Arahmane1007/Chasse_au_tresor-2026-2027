@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
-import { GamePage } from "../game-ui";
+import { coffreCable as coffre } from "@/app/stickers";
+import { SplitPage } from "../game-ui";
 import { ActivationForm } from "./activation-form";
 
 export const metadata: Metadata = { referrer: "no-referrer" };
 
 export default function ActivationPage() {
   return (
-    <GamePage title="Activer mon accès">
+    <SplitPage
+      context="Personnel · ESP Dakar"
+      sticker={coffre}
+      stickerAlt="Coffre connecté représentant l’activation d’un accès personnel."
+      coverEyebrow="Espace personnel · DGI"
+      coverTag="Active ton compte pour piloter ton poste le jour J."
+    >
+      <p className="eyebrow">Activation du compte</p>
+      <h1>Activer mon accès</h1>
+      <p className="lede">Choisis un mot de passe personnel pour activer ton accès boss ou boss final.</p>
       <ActivationForm />
-    </GamePage>
+    </SplitPage>
   );
 }

@@ -3,8 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { getSession, isFinaleOfficial } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
 import { getRiddle, getRiddleEditionSlug, getSolvedClue } from "@/server/progress/riddles";
-import { GamePage } from "../../game-ui";
-import { RiddleForm } from "./riddle-form";
+import { AppTopbar } from "../../game-ui";
+import { RiddleStage } from "./riddle-form";
 
 export const dynamic = "force-dynamic";
 
@@ -24,18 +24,19 @@ export default async function Riddle({ params }: PageProps<"/enigmes/[id]">) {
   const notebookPath = "/carnet/" + encodeURIComponent(game.notebook.editionSlug);
 
   return (
-    <GamePage title={game.riddle.title}>
-      {clue ? (
-        <section className="game-card"><h2>Indice obtenu</h2><p>{clue}</p></section>
-      ) : game.notebook.editionStatus === "in_progress" ? (
-        <>
-          <p>{game.riddle.prompt}</p>
-          <RiddleForm riddleId={id} />
-        </>
-      ) : (
-        <p>{game.notebook.editionStatus === "preparation" ? "Cette énigme s’ouvrira au lancement." : "Cette édition est clôturée."}</p>
-      )}
-      <Link href={notebookPath}>Retour au carnet</Link>
-    </GamePage>
+    <div className="shell">
+      <AppTopbar
+        context={game.notebook.teamName}
+        right={<Link className="topbar-link" href={notebookPath}>Carnet</Link>}
+      />
+      <RiddleStage
+        riddleId={id}
+        title={game.riddle.title}
+        prompt={game.riddle.prompt}
+        editionStatus={game.notebook.editionStatus}
+        initialClue={clue ?? undefined}
+        notebookPath={notebookPath}
+      />
+    </div>
   );
 }

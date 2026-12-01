@@ -7,8 +7,11 @@ import { appOrigin } from "@/server/access/origin";
 import { getSession, isFinaleOfficial } from "@/server/access/sessions";
 import { getProgress } from "@/server/progress/notebook";
 import { getNotebook } from "@/server/teams/teams";
-import { GamePage } from "../../game-ui";
+import { hyeneCarte } from "@/app/stickers";
+import { AppTopbar } from "../../game-ui";
 import { logoutAction } from "../../jeu-actions";
+import { QrScannerButton } from "../../qr-scanner";
+import { CopyInviteButton } from "./copy-link";
 import { SharedProgress } from "./shared-progress";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +24,22 @@ async function Invitation({ token }: { token: string }) {
   const qr = await QRCode.toDataURL(url, { width: 288, margin: 4 });
 
   return (
-    <section className="game-card invitation" aria-labelledby="invitation-titre">
+    <section className="game-card card-sand" aria-labelledby="invitation-titre">
       <h2 id="invitation-titre">Inviter tes coéquipiers</h2>
-      <p>Fais scanner ce QR depuis leur téléphone ou envoie-leur le lien.</p>
-      <Image alt="QR d’invitation" src={qr} width={288} height={288} unoptimized />
-      <a href={url}>Ouvrir le lien d’invitation</a>
+      <div className="invitation-grid">
+        <div className="invitation-qr">
+          <Image alt="QR d’invitation" src={qr} width={288} height={288} unoptimized />
+        </div>
+        <div className="stack">
+          <p className="game-hint" style={{ margin: 0 }}>
+            Fais scanner ce QR depuis le téléphone de tes coéquipiers ou partage-leur le lien. Ils rejoindront directement le même carnet.
+          </p>
+          <div className="game-actions">
+            <CopyInviteButton url={url} />
+            <a className="game-button game-button-secondary" href={url}>Ouvrir le lien d’invitation</a>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -41,11 +55,48 @@ export default async function Carnet({ params }: PageProps<"/carnet/[edition]">)
   const progress = await getProgress(notebook.teamId, notebook.editionId);
 
   return (
-    <GamePage title={notebook.teamName}>
-      <SharedProgress edition={notebook.editionSlug} initial={progress}>
-        {notebook.inviteToken && progress.editionStatus !== "closed" && <Invitation token={notebook.inviteToken} />}
-      </SharedProgress>
-      <form action={logoutAction}><button className="game-link">Se déconnecter</button></form>
-    </GamePage>
+    <div className="shell">
+      <AppTopbar
+        context="ESP Dakar · Promotion 2026–2027"
+        right={<form action={logoutAction}><button className="topbar-button">Se déconnecter</button></form>}
+      />
+      <main className="board">
+        <header className="hero" id="accueil">
+          <div className="hero-copy">
+            <p className="eyebrow">Accueil d’équipe</p>
+            <h1>{notebook.teamName}</h1>
+            <p className="hero-subtitle">
+              Suis ta progression en direct, scanne les QR cachés sur le campus et collecte les fragments de phrase auprès des boss.
+            </p>
+          </div>
+          <div className="hero-art" aria-hidden="true">
+            <Image
+              className="hero-sticker"
+              src={hyeneCarte}
+              alt=""
+              sizes="(max-width: 640px) 84px, 180px"
+              preload
+            />
+          </div>
+        </header>
+
+        <nav className="player-nav" aria-label="Navigation du parcours">
+          <div className="player-nav-links">
+            <a href="#accueil">Accueil</a>
+            <a href="#carnet-titre">Carnet</a>
+            {progress.posts.length > 0 && <a href="#plan-campus">Plan et boss</a>}
+          </div>
+          {progress.editionStatus !== "closed" && (
+            <QrScannerButton label="Scanner un QR" variant="nav" />
+          )}
+        </nav>
+
+        <div className="board-body">
+          <SharedProgress edition={notebook.editionSlug} initial={progress}>
+            {notebook.inviteToken && progress.editionStatus !== "closed" && <Invitation token={notebook.inviteToken} />}
+          </SharedProgress>
+        </div>
+      </main>
+    </div>
   );
 }
