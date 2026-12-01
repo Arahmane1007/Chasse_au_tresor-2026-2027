@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/server/access/sessions";
+import { getSession, isFinaleOfficial } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
 import { getRiddle, getSolvedClue } from "@/server/progress/riddles";
 import { GamePage } from "../../game-ui";
@@ -13,6 +13,7 @@ export default async function Riddle({ params }: PageProps<"/enigmes/[id]">) {
   if (!isId(id)) notFound();
   if (!session) redirect("/depart?qr=" + id);
   if (session.role === "boss") redirect("/boss");
+  if (isFinaleOfficial(session)) redirect("/finale");
   const game = await getRiddle(session, id);
   if (!game) notFound();
   const clue = await getSolvedClue(game.notebook.teamId, id);

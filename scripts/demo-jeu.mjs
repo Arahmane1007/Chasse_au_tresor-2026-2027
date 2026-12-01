@@ -31,13 +31,17 @@ try {
     throw new Error("Charge une édition de démonstration ouverte avec scripts/edition-demo.sql.");
   }
   const editionId = edition.rows[0].id;
-  const boss = await client.query(
-    "INSERT INTO leader_accounts (username, password_hash, role) VALUES ($1, $2, 'boss') " +
-      "ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash " +
-      "WHERE leader_accounts.role = 'boss' RETURNING id",
-    [username, passwordHash],
-  );
-  if (!boss.rowCount) throw new Error("Le pseudo boss-demo est déjà utilisé par un chef.");
+  const accounts = new Map();
+  for (const [pseudo, role] of [[username, "boss"], ["finale-demo", "final_boss"], ["admin-demo", "admin"]]) {
+    const account = await client.query(
+      "INSERT INTO leader_accounts (username, password_hash, role) VALUES ($1, $2, $3) " +
+        "ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash " +
+        "WHERE leader_accounts.role = EXCLUDED.role RETURNING id",
+      [pseudo, passwordHash, role],
+    );
+    if (!account.rowCount) throw new Error("Le pseudo " + pseudo + " est déjà associé à un autre rôle.");
+    accounts.set(role, account.rows[0].id);
+  }
 
   await client.query(
     "INSERT INTO riddles (id, edition_id, title, prompt, answers, clue) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING",
@@ -45,9 +49,9 @@ try {
   );
   await client.query(
     "INSERT INTO boss_posts (id, edition_id, boss_id, name, challenge, fragment) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING",
-    [postId, editionId, boss.rows[0].id, "Poste radio", "Remets les trois symboles dans l’ordre indiqué par le boss.", "BOUSSOLE"],
+    [postId, editionId, accounts.get("boss"), "Poste radio", "Remets les trois symboles dans l’ordre indiqué par le boss.", "BOUSSOLE"],
   );
-  await client.query("UPDATE editions SET status = 'in_progress' WHERE id = $1", [editionId]);
+  await client.query("UPDATE editions SET status = 'in_progress', finale_phrase = COALESCE(finale_phrase, 'BOUSSOLE') WHERE id = $1", [editionId]);
   await client.query("COMMIT");
 } catch (error) {
   await client.query("ROLLBACK");
@@ -59,4 +63,4 @@ try {
 await QRCode.toFile("demo-enigme.png", url, { width: 512, margin: 4 });
 console.log("QR prêt dans demo-enigme.png");
 console.log("Énigme", url);
-console.log("Pseudo du boss", username);
+console.log("Comptes de démonstration", username + ", finale-demo, admin-demo");

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { appOrigin } from "@/server/access/origin";
-import { getSession } from "@/server/access/sessions";
+import { getSession, isFinaleOfficial } from "@/server/access/sessions";
 import { getProgress } from "@/server/progress/notebook";
 import { getNotebook } from "@/server/teams/teams";
 import { GamePage } from "../../game-ui";
@@ -34,6 +34,7 @@ export default async function Carnet({ params }: PageProps<"/carnet/[edition]">)
   const [{ edition }, session] = await Promise.all([params, getSession()]);
   if (!session) redirect("/depart");
   if (session.role === "boss") redirect("/boss");
+  if (isFinaleOfficial(session)) redirect("/finale");
 
   const notebook = await getNotebook(session, edition);
   if (!notebook) notFound();

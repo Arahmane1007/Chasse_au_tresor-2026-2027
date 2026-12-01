@@ -2,7 +2,7 @@
 
 import { redirect, RedirectType } from "next/navigation";
 import { authenticateAccount, readCredentials, registerLeader } from "@/server/access/leaders";
-import { endSession, getSession, startSession } from "@/server/access/sessions";
+import { endSession, getSession, isFinaleOfficial, startSession } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
 import { createTeam, getJoinableTeam, getNotebook, getRegistrationEdition, readTeamName } from "@/server/teams/teams";
 
@@ -23,6 +23,10 @@ export async function loginAction(_: ActionResult, form: FormData): Promise<Acti
   if (account.role === "boss") {
     await startSession({ role: "boss", bossId: account.id });
     redirect("/boss");
+  }
+  if (account.role === "final_boss" || account.role === "admin") {
+    await startSession({ role: account.role, accountId: account.id });
+    redirect("/finale");
   }
   await startSession({ role: "leader", leaderId: account.id });
   redirect(departurePath(form));
@@ -68,7 +72,7 @@ export async function joinTeamAction(_: ActionResult, form: FormData): Promise<A
 
   const session = await getSession();
   if (session) {
-    const currentTeam = session.role === "boss" ? null : await getNotebook(session, team.editionSlug);
+    const currentTeam = session.role === "boss" || isFinaleOfficial(session) ? null : await getNotebook(session, team.editionSlug);
     if (currentTeam?.teamId !== team.id) {
       return { error: "Tu es déjà connecté. Déconnecte-toi avant de rejoindre cette équipe." };
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Progress } from "@/server/progress/notebook";
@@ -81,6 +82,20 @@ export function SharedProgress({ edition, initial, children }: { edition: string
           <><h3>Fragments</h3><ul>{progress.fragments.map((item) => <li key={item.id}><strong>{item.name}</strong> · {item.fragment}</li>)}</ul></>
         )}
       </section>
+      {progress.finale !== "hidden" && (
+        <section className="game-card" aria-live="polite">
+          {progress.finale === "arrived" ? (
+            <><h2>Arrivée validée</h2><p>Ton équipe a terminé la chasse.</p></>
+          ) : progress.finale === "ready" ? (
+            <><h2>Finale débloquée</h2><p>Assemble tes fragments et présente ta réponse au boss final.</p></>
+          ) : (
+            <><h2>Finale verrouillée</h2><p>Récupère les indices et les fragments requis pour accéder à la finale.</p></>
+          )}
+        </section>
+      )}
+      {progress.editionStatus === "closed" && (
+        <p><Link href={"/classement/" + encodeURIComponent(edition)}>Voir le classement final</Link></p>
+      )}
       {progress.posts.length > 0 && (
         <section className="game-card" aria-labelledby="postes-titre">
           <h2 id="postes-titre">Postes de boss</h2>

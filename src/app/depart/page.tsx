@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/server/access/sessions";
+import { getSession, isFinaleOfficial } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
 import { getNotebook, getRegistrationEdition } from "@/server/teams/teams";
 import { ChefForm, TeamForm } from "../game-forms";
@@ -18,6 +18,7 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
 
   const qr = isId(params.qr) ? params.qr : undefined;
   if (session?.role === "boss") redirect("/boss");
+  if (isFinaleOfficial(session)) redirect("/finale");
 
   if (session) {
     const notebook = await getNotebook(session, session.role === "leader" ? edition?.slug : undefined);
