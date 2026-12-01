@@ -7,7 +7,7 @@ export function AppTopbar({ context, right }: { context?: string; right?: ReactN
     <header className="topbar">
       <Link href="/" className="brand">
         <span className="mark" aria-hidden="true">✦</span>
-        <span>La Piste de la Hyène</span>
+        <span>La Piste du Bouki</span>
       </Link>
       {(context || right) && (
         <div className="topbar-meta">
@@ -93,7 +93,7 @@ export function SplitPage({
       <main className="split-board">
         <aside className="cover-panel" aria-label="Chasse au trésor de l’ESP Dakar">
           <p className="eyebrow">{coverEyebrow}</p>
-          <p className="cover-title">La Piste<br />de la <em>Hyène</em></p>
+          <p className="cover-title">La Piste<br />du <em>Bouki</em></p>
           <p className="cover-meta">ESP Dakar · Promotion 2026–2027</p>
           <div className="cover-orbit">
             <Image

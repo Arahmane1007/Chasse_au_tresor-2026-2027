@@ -43,11 +43,11 @@ export async function sendInvitationEmail(email: string, username: string, token
     method: "POST",
     headers: { "api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      sender: { email: sender, name: "La Piste de la Hyène" },
+      sender: { email: sender, name: "La Piste du Bouki" },
       to: [{ email }],
-      subject: "Active ton accès à La Piste de la Hyène",
+      subject: "Active ton accès à La Piste du Bouki",
       textContent: [
-        `Ton pseudo pour La Piste de la Hyène est ${username}.`,
+        `Ton pseudo pour La Piste du Bouki est ${username}.`,
         "Ouvre le lien suivant dans les 48 heures pour définir ton mot de passe.",
         link.href,
       ].join("\n\n"),

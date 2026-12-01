@@ -10,7 +10,7 @@ export default function Rejoindre() {
   return (
     <SplitPage
       sticker={mascotte}
-      stickerAlt="Mascotte de la hyène accueillant un coéquipier."
+      stickerAlt="Mascotte du Bouki accueillant un coéquipier."
       coverTag="Rejoins ton équipe et partage le même carnet."
     >
       <p className="eyebrow">Invitation d’équipe</p>

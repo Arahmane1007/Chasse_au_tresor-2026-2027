@@ -37,7 +37,7 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
       return (
         <SplitPage
           sticker={hyene}
-          stickerAlt="La hyène tient une carte et une boussole."
+          stickerAlt="Le Bouki tient une carte et une boussole."
           topbarRight={<form action={logoutAction}><button className="topbar-button">Se déconnecter</button></form>}
         >
           <p className="eyebrow">Étape 2 · Nom d’équipe</p>
@@ -51,7 +51,7 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
     return (
       <SplitPage
         sticker={hyene}
-        stickerAlt="La hyène tient une carte et une boussole."
+        stickerAlt="Le Bouki tient une carte et une boussole."
         topbarRight={<form action={logoutAction}><button className="topbar-button">Se déconnecter</button></form>}
       >
         <p className="eyebrow">Inscriptions</p>
@@ -65,7 +65,7 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
   return (
     <SplitPage
       sticker={hyene}
-      stickerAlt="La hyène tient une carte et une boussole."
+      stickerAlt="Le Bouki tient une carte et une boussole."
     >
       <p className="eyebrow">{registration ? "Compte du chef" : "Accès à la chasse"}</p>
       <h1>{registration ? "Créer ton compte de chef" : "Connexion à la chasse"}</h1>

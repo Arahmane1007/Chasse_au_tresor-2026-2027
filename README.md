@@ -1,4 +1,4 @@
-# La Piste de la Hyène
+# La Piste du Bouki
 
 Chasse au trésor du Département Génie Informatique de l’ESP Dakar, promotion 2026–2027.
 

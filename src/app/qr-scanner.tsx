@@ -80,7 +80,7 @@ export function QrScannerButton({
   const handleDecoded = useCallback((rawValue: string) => {
     const target = resolveAllowedTarget(rawValue, window.location.origin);
     if (!target) {
-      setError("Ce QR code ne fait pas partie de La Piste de la Hyène.");
+      setError("Ce QR code ne fait pas partie de La Piste du Bouki.");
       return false;
     }
     setError(undefined);

@@ -5,7 +5,7 @@ import { Pool } from "pg";
 
 const origin = "http://127.0.0.1:3218";
 const password = "recette-finale-lot-4";
-const phrase = "LA HYÈNE SUIT LE NORD";
+const phrase = "LE BOUKI SUIT LE NORD";
 
 async function signIn(page: Page, pseudo: string, heading: string) {
   await page.goto("/depart");

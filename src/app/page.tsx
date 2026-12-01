@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <SplitPage
       sticker={hyene}
-      stickerAlt="La hyène tient une carte et une boussole."
+      stickerAlt="Le Bouki tient une carte et une boussole."
     >
       <p className="eyebrow">Départ de la chasse</p>
       <h1>Prêts à suivre la piste&nbsp;?</h1>

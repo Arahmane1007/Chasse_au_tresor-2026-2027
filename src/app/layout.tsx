@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "La Piste de la Hyène",
+  title: "La Piste du Bouki",
   description: "Chasse au trésor du Département Génie Informatique de l’ESP Dakar.",
 };
 
