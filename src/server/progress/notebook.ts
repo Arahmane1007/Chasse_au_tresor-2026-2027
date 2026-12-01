@@ -35,6 +35,10 @@ export async function getProgress(teamId: string, editionId: string) {
         .leftJoin(success, and(eq(success.postId, bossPosts.id), eq(success.status, "succeeded"), eq(success.teamId, teamId)))
         .where(eq(bossPosts.editionId, editionId)).orderBy(asc(bossPosts.name))
       : [];
+    const [totals] = await tx.select({
+      riddles: sql<number>`(select count(*)::int from ${riddles} where ${riddles.editionId} = ${editionId})`,
+      posts: sql<number>`(select count(*)::int from ${bossPosts} where ${bossPosts.editionId} = ${editionId})`,
+    }).from(editions).where(eq(editions.id, editionId));
 
     const finale = await getFinaleState(tx, editionId, teamId, editionStatus === "in_progress" && hasFinalePhrase(edition?.finalePhrase));
     return {
@@ -42,6 +46,8 @@ export async function getProgress(teamId: string, editionId: string) {
       finale,
       clues,
       fragments,
+      totalRiddles: totals?.riddles ?? clues.length,
+      totalPosts: totals?.posts ?? posts.length,
       firstPostId: editionStatus === "in_progress" ? edition.firstPostId : null,
       posts: posts.map((post) => ({
         id: post.id,

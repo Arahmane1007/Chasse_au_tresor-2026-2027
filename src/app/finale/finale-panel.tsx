@@ -96,20 +96,35 @@ export function FinalePanel({ accountId, editionId, open, canValidate, candidate
   }
 
   return (
-    <>
+    <div className="stack">
+      {error && <p className="game-error" role="alert">{error}</p>}
+      {receipt && <p className="game-status" role="status">{receipt}</p>}
+
       {uncertain ? (
-        <section className="game-card" aria-busy={busy}>
-          <p>{uncertain.action === "arrive" ? "Arrivée à confirmer" : "Clôture à confirmer"}</p>
-          <button className="game-button" disabled={busy} onClick={() => send(uncertain)}>Renvoyer la confirmation</button>
+        <section className="game-card card-highlight" aria-busy={busy}>
+          <span className="pill pill-busy" style={{ marginBottom: "0.75rem" }}>
+            <span className="pill-dot" aria-hidden="true" />
+            Action en attente de confirmation
+          </span>
+          <p style={{ fontWeight: 700, marginBottom: "1rem" }}>
+            {uncertain.action === "arrive" ? "Arrivée à confirmer" : "Clôture à confirmer"}
+          </p>
+          <button className="game-button" disabled={busy} onClick={() => send(uncertain)}>
+            Renvoyer la confirmation
+          </button>
         </section>
       ) : open && (
-        <>
+        <div className={canValidate ? "grid-2" : undefined}>
           {canValidate && (
-            <section className="game-card">
-              <h2>Arrivées</h2>
+            <section className="game-card card-highlight">
+              <div className="section-head">
+                <h2 style={{ margin: 0 }}>Arrivées</h2>
+                <span className="pill pill-available">{candidates.length} prête{candidates.length > 1 ? "s" : ""}</span>
+              </div>
               {candidates.length ? (
                 <form className="game-form" method="post" onSubmit={validate} aria-busy={busy}>
-                  <label>Équipe arrivée
+                  <label>
+                    Équipe arrivée
                     <select name="team" required defaultValue="">
                       <option value="" disabled>Choisir une équipe prête</option>
                       {candidates.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
@@ -118,28 +133,46 @@ export function FinalePanel({ accountId, editionId, open, canValidate, candidate
                   <label className="game-checkbox">
                     <input type="checkbox" name="oral" required /> La réponse orale est correcte
                   </label>
-                  <button className="game-button" disabled={busy}>Valider l’arrivée</button>
+                  <button className="game-button game-button-full" disabled={busy}>Valider l’arrivée</button>
                 </form>
-              ) : <p>Aucune équipe prête à valider son arrivée.</p>}
-              <button className="game-link" disabled={busy} onClick={() => refresh(() => router.refresh())}>Actualiser les équipes</button>
+              ) : (
+                <p className="game-hint">Aucune équipe prête à valider son arrivée.</p>
+              )}
+              <button className="game-link" disabled={busy} onClick={() => refresh(() => router.refresh())}>
+                Actualiser les équipes
+              </button>
             </section>
           )}
+
           <section className="game-card">
             <h2>Clôture</h2>
             {confirmClose ? (
-              <>
-                <p>La clôture publie le classement et arrête les nouvelles validations.</p>
+              <div className="stack">
+                <p className="game-warning">
+                  La clôture publie le classement et arrête les nouvelles validations.
+                </p>
                 <div className="game-actions">
-                  <button className="game-button" disabled={busy} onClick={() => send({ action: "close", editionId })}>Confirmer la clôture</button>
-                  <button className="game-link" disabled={busy} onClick={() => setConfirmClose(false)}>Annuler</button>
+                  <button className="game-button game-button-danger" disabled={busy} onClick={() => send({ action: "close", editionId })}>
+                    Confirmer la clôture
+                  </button>
+                  <button className="game-button game-button-secondary" disabled={busy} onClick={() => setConfirmClose(false)}>
+                    Annuler
+                  </button>
                 </div>
-              </>
-            ) : <button className="game-link" disabled={busy} onClick={() => setConfirmClose(true)}>Clôturer l’édition</button>}
+              </div>
+            ) : (
+              <div className="stack">
+                <p className="game-hint" style={{ margin: 0 }}>
+                  Tu peux clôturer l’édition dès qu’une arrivée est validée ou à la fin du temps imparti.
+                </p>
+                <button className="game-button game-button-secondary" disabled={busy} onClick={() => setConfirmClose(true)}>
+                  Clôturer l’édition
+                </button>
+              </div>
+            )}
           </section>
-        </>
+        </div>
       )}
-      {error && <p className="game-error" role="alert">{error}</p>}
-      {receipt && <p role="status">{receipt}</p>}
-    </>
+    </div>
   );
 }

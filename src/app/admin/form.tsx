@@ -30,7 +30,11 @@ export function AdminForm({ action, label, children, resetOnSuccess = false }: {
   return (
     <form className="game-form" action={submit} onSubmit={handleSubmit} ref={form} aria-busy={pending}>
       {children}
-      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? undefined : "game-error"}>{result.message}</p>}
+      {result && (
+        <p role={result.ok ? "status" : "alert"} className={result.ok ? "game-status" : "game-error"}>
+          {result.message}
+        </p>
+      )}
       <button className="game-button" disabled={pending}>{pending ? "En cours…" : label}</button>
     </form>
   );
@@ -54,5 +58,9 @@ export function RefreshPilotage({ live }: { live: boolean }) {
     };
   }, [live, router]);
 
-  return <button className="game-link" type="button" onClick={() => router.refresh()}>Actualiser le pilotage</button>;
+  return (
+    <button className="game-button game-button-secondary" type="button" onClick={() => router.refresh()}>
+      Actualiser le pilotage
+    </button>
+  );
 }

@@ -76,37 +76,86 @@ export function BossPanel({ post }: { post: Post }) {
   }
 
   return (
-    <section className="game-card" aria-busy={pending || refreshing}>
-      <h2>{post.name}</h2>
-      <p>{post.challenge}</p>
-      {error && <p className="game-error" role="alert">{error}</p>}
-      {receipt && <p role="status">{receipt}</p>}
-      {attempt ? (
-        <>
-          <h3>Défi en cours</h3>
-          <p>{attempt.teamName}</p>
-          <div className="game-actions">
-            <button className="game-button" disabled={pending || refreshing || (uncertain?.action === "finish" && uncertain.outcome !== "succeeded")}
-              onClick={() => send({ action: "finish", attemptId: attempt.id, outcome: "succeeded" })}>Valider le défi</button>
-            <button className="game-link" disabled={pending || refreshing || (uncertain?.action === "finish" && uncertain.outcome !== "ended")}
-              onClick={() => send({ action: "finish", attemptId: attempt.id, outcome: "ended" })}>Terminer sans valider</button>
+    <div className="grid-2" aria-busy={pending || refreshing}>
+      <section className="game-card card-highlight">
+        <div className="section-head">
+          <h2 style={{ margin: 0 }}>{post.name}</h2>
+          <span className={`pill ${attempt ? "pill-busy" : "pill-available"}`}>
+            <span className="pill-dot" aria-hidden="true" />
+            {attempt ? "En défi" : "Disponible"}
+          </span>
+        </div>
+
+        <div className="callout" style={{ marginTop: 0, marginBottom: "1rem" }}>
+          <strong>Consigne du défi</strong>
+          <p style={{ margin: "0.25rem 0 0" }}>{post.challenge}</p>
+        </div>
+
+        {error && <p className="game-error" role="alert" style={{ marginBottom: "1rem" }}>{error}</p>}
+        {receipt && <p className="game-status" role="status" style={{ marginBottom: "1rem" }}>{receipt}</p>}
+
+        {attempt ? (
+          <div className="stack">
+            <div className="info-tile">
+              <span>Défi en cours</span>
+              <strong>{attempt.teamName}</strong>
+            </div>
+            <div className="game-actions">
+              <button
+                className="game-button"
+                disabled={pending || refreshing || (uncertain?.action === "finish" && uncertain.outcome !== "succeeded")}
+                onClick={() => send({ action: "finish", attemptId: attempt.id, outcome: "succeeded" })}
+              >
+                Valider le défi
+              </button>
+              <button
+                className="game-button game-button-secondary"
+                disabled={pending || refreshing || (uncertain?.action === "finish" && uncertain.outcome !== "ended")}
+                onClick={() => send({ action: "finish", attemptId: attempt.id, outcome: "ended" })}
+              >
+                Terminer sans valider
+              </button>
+            </div>
           </div>
-        </>
-      ) : uncertain?.action === "start" ? (
-        <button className="game-button" disabled={pending} onClick={() => send(uncertain)}>Confirmer le lancement</button>
-      ) : choices.length ? (
-        <form className="game-form" method="post" onSubmit={launch}>
-          <label>Équipe arrivée
-            <select name="team" defaultValue="" required>
-              <option value="" disabled>Choisir son nom</option>
-              {choices.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-            </select>
-          </label>
-          <button className="game-button" disabled={pending || refreshing}>Lancer le défi</button>
-        </form>
-      ) : <p>Aucune équipe ne peut encore lancer ce défi.</p>}
-      <button className="game-link" disabled={pending || refreshing || Boolean(uncertain)}
-        onClick={() => refresh(() => router.refresh())}>Actualiser les équipes</button>
-    </section>
+        ) : uncertain?.action === "start" ? (
+          <button className="game-button" disabled={pending} onClick={() => send(uncertain)}>
+            Confirmer le lancement
+          </button>
+        ) : choices.length ? (
+          <form className="game-form" method="post" onSubmit={launch}>
+            <label>
+              Équipe arrivée
+              <select name="team" defaultValue="" required>
+                <option value="" disabled>Choisir son nom</option>
+                {choices.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+              </select>
+            </label>
+            <button className="game-button game-button-full" disabled={pending || refreshing}>
+              Lancer le défi
+            </button>
+          </form>
+        ) : (
+          <p className="game-hint">Aucune équipe ne peut encore lancer ce défi.</p>
+        )}
+      </section>
+
+      <section className="game-card card-sand">
+        <h2>Pilotage du poste</h2>
+        <p className="game-hint">
+          Ton poste passe automatiquement à « En défi » dès le lancement et redevient disponible à la validation ou à l’arrêt de la tentative.
+        </p>
+        <div className="info-tile" style={{ marginBottom: "1rem" }}>
+          <span>Équipes éligibles restantes</span>
+          <strong>{choices.length}</strong>
+        </div>
+        <button
+          className="game-button game-button-secondary"
+          disabled={pending || refreshing || Boolean(uncertain)}
+          onClick={() => refresh(() => router.refresh())}
+        >
+          Actualiser les équipes
+        </button>
+      </section>
+    </div>
   );
 }

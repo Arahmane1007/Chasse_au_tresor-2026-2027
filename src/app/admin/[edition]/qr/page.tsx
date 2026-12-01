@@ -7,6 +7,7 @@ import { appOrigin } from "@/server/access/origin";
 import { getSession } from "@/server/access/sessions";
 import { getAdminOverview } from "@/server/edition/admin";
 import { isId } from "@/server/progress/edition";
+import { AppTopbar } from "../../../game-ui";
 import { PrintButton } from "./print-button";
 import styles from "./qr.module.css";
 
@@ -38,27 +39,42 @@ export default async function AdminQrSheet({ params }: PageProps<"/admin/[editio
   const images = await Promise.all(entries.map(({ url }) => QRCode.toDataURL(url, { width: qrSize, margin: 4 })));
 
   return (
-    <main className={`game ${styles.sheet}`}>
-      <header className={styles.controls}>
-        <Link href={{ pathname: "/admin", query: { edition: edition.id, tab: "edition" } }}>Retour à l’édition</Link>
-        <PrintButton />
-      </header>
-      <h1>QR de la chasse</h1>
-      <p className={styles.edition}>{edition.title}</p>
-      <ul className={styles.entries}>
-        {entries.map(({ id, title, alt, hideout, url }, index) => (
-          <li key={id}>
-            <figure>
-              <figcaption>
-                <h2>{title}</h2>
-                {hideout && <p>{hideout}</p>}
-              </figcaption>
-              <Image alt={alt} src={images[index]} width={qrSize} height={qrSize} unoptimized loading="eager" />
-              <a className={styles.destination} href={url}>{url}</a>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <div className={`shell ${styles.wrapper}`}>
+      <div className={styles.screenTopbar}>
+        <AppTopbar context="Planche QR imprimable" />
+      </div>
+      <main className={`board ${styles.sheet}`}>
+        <header className={styles.sheetHero}>
+          <div>
+            <p className="eyebrow">Impression campus · A4</p>
+            <h1>QR de la chasse</h1>
+            <p className={styles.edition}>{edition.title}</p>
+          </div>
+          <div className={styles.controls}>
+            <Link className="game-button game-button-secondary" href={{ pathname: "/admin", query: { edition: edition.id, tab: "edition" } }}>
+              Retour à l’édition
+            </Link>
+            <PrintButton />
+          </div>
+        </header>
+
+        <div className={styles.sheetBody}>
+          <ul className={styles.entries}>
+            {entries.map(({ id, title, alt, hideout, url }, index) => (
+              <li key={id}>
+                <figure>
+                  <figcaption>
+                    <h2>{title}</h2>
+                    {hideout && <p>{hideout}</p>}
+                  </figcaption>
+                  <Image alt={alt} src={images[index]} width={qrSize} height={qrSize} unoptimized loading="eager" />
+                  <a className={styles.destination} href={url}>{url}</a>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </main>
+    </div>
   );
 }

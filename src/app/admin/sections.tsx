@@ -43,11 +43,13 @@ function EditionFields({ edition }: { edition?: Edition }) {
 
 export function NewEdition() {
   return (
-    <RecordForm title="Nouvelle édition">
-      <AdminForm action={createEdition} label="Créer l’édition" resetOnSuccess>
-        <EditionFields />
-      </AdminForm>
-    </RecordForm>
+    <section className={styles.section}>
+      <RecordForm title="Nouvelle édition">
+        <AdminForm action={createEdition} label="Créer l’édition" resetOnSuccess>
+          <EditionFields />
+        </AdminForm>
+      </RecordForm>
+    </section>
   );
 }
 
@@ -102,7 +104,17 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
   return (
     <>
       <section className={styles.section} aria-labelledby="edition-finale">
-        <h2 id="edition-finale">Paramètres et finale</h2>
+        <div className="section-head">
+          <h2 id="edition-finale" style={{ margin: 0 }}>Paramètres et finale</h2>
+          <Link className="game-button game-button-secondary" href={`/admin/${edition.id}/qr`}>
+            Voir les QR à imprimer
+          </Link>
+        </div>
+        <dl className={styles.metadata}>
+          <div><dt>Identifiant</dt><dd>{edition.slug}</dd></div>
+          <div><dt>Chambre finale</dt><dd>{edition.finaleLocation || "À renseigner"}</dd></div>
+          <div><dt>Réponse finale</dt><dd>{edition.finalePhrase || "À renseigner"}</dd></div>
+        </dl>
         {editable && (
           <RecordForm title="Modifier l’édition">
             <AdminForm action={updateEdition.bind(null, edition.id)} label="Enregistrer l’édition">
@@ -110,17 +122,14 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
             </AdminForm>
           </RecordForm>
         )}
-        <p><Link href={`/admin/${edition.id}/qr`}>Voir les QR à imprimer</Link></p>
-        <dl className={styles.metadata}>
-          <div><dt>Identifiant</dt><dd>{edition.slug}</dd></div>
-          <div><dt>Chambre finale</dt><dd>{edition.finaleLocation || "À renseigner"}</dd></div>
-          <div><dt>Réponse finale</dt><dd>{edition.finalePhrase || "À renseigner"}</dd></div>
-        </dl>
       </section>
 
       <div className={styles.columns}>
         <section className={styles.section} aria-labelledby="edition-enigmes">
-          <h2 id="edition-enigmes">Énigmes</h2>
+          <div className="section-head">
+            <h2 id="edition-enigmes" style={{ margin: 0 }}>Énigmes</h2>
+            <span className="pill pill-gold">{overview.riddles.length}</span>
+          </div>
           {editable && (
             <RecordForm title="Nouvelle énigme">
               <AdminForm action={saveRiddle.bind(null, edition.id, null)} label="Enregistrer l’énigme" resetOnSuccess>
@@ -128,7 +137,7 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
               </AdminForm>
             </RecordForm>
           )}
-          {overview.riddles.length === 0 && <p>Aucune énigme configurée.</p>}
+          {overview.riddles.length === 0 && <p className="game-hint">Aucune énigme configurée.</p>}
           {overview.riddles.map((riddle) => (
             <RecordForm key={riddle.id} title={riddle.title}>
               {editable ? (
@@ -151,7 +160,10 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
         </section>
 
         <section className={styles.section} aria-labelledby="edition-postes">
-          <h2 id="edition-postes">Postes</h2>
+          <div className="section-head">
+            <h2 id="edition-postes" style={{ margin: 0 }}>Postes</h2>
+            <span className="pill pill-available">{overview.posts.length}</span>
+          </div>
           {editable && (
             <RecordForm title="Nouveau poste">
               <AdminForm action={savePost.bind(null, edition.id, null)} label="Enregistrer le poste" resetOnSuccess>
@@ -159,7 +171,7 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
               </AdminForm>
             </RecordForm>
           )}
-          {overview.posts.length === 0 && <p>Aucun poste configuré.</p>}
+          {overview.posts.length === 0 && <p className="game-hint">Aucun poste configuré.</p>}
           {overview.posts.map((post) => (
             <RecordForm key={post.id} title={post.name} id={`poste-${post.id}`}>
               {editable ? (
@@ -198,13 +210,23 @@ export function TeamsTab({ edition, overview }: { edition: Edition; overview: Ov
 
   return (
     <section className={styles.section} aria-labelledby="equipes-titre">
-      <h2 id="equipes-titre">Équipes inscrites</h2>
-      {teams.length === 0 && <p>Aucune équipe inscrite.</p>}
-      {teams.length > 0 && edition.status !== "closed" && posts.length === 0 && <p>Configure un poste dans l’onglet Édition pour attribuer les premiers défis.</p>}
+      <div className="section-head">
+        <h2 id="equipes-titre" style={{ margin: 0 }}>Équipes inscrites</h2>
+        <span className="pill pill-gold">{teams.length} équipe{teams.length > 1 ? "s" : ""}</span>
+      </div>
+      {teams.length === 0 && <p className="game-hint">Aucune équipe inscrite.</p>}
+      {teams.length > 0 && edition.status !== "closed" && posts.length === 0 && (
+        <p className="callout">Configure un poste dans l’onglet Édition pour attribuer les premiers défis.</p>
+      )}
       <div className={styles.columns}>
         {teams.map((team) => (
           <article className="game-card" key={team.id}>
-            <h3>{team.name}</h3>
+            <div className="section-head">
+              <h3 style={{ margin: 0 }}>{team.name}</h3>
+              <span className={`pill ${team.firstPostId ? "pill-available" : "pill-busy"}`}>
+                {team.firstPostId ? "Départ prêt" : "Sans premier défi"}
+              </span>
+            </div>
             <dl className={styles.metadata}>
               <div><dt>Pseudo du chef</dt><dd>{team.username}</dd></div>
               <div><dt>Premier défi attribué</dt><dd>{postsById.get(team.firstPostId ?? "") || "À attribuer"}</dd></div>
@@ -235,7 +257,12 @@ export function TeamsTab({ edition, overview }: { edition: Edition; overview: Ov
 }
 
 const staffRoles = { boss: "Boss", final_boss: "Boss final", admin: "Administrateur" };
-const deliveryStatuses = { pending: "Envoi en attente", sending: "Envoi en cours", sent: "Invitation envoyée", failed: "Échec de l’envoi" };
+const deliveryStatuses = {
+  pending: { label: "Envoi en attente", tone: "pill-neutral" },
+  sending: { label: "Envoi en cours", tone: "pill-gold" },
+  sent: { label: "Invitation envoyée", tone: "pill-done" },
+  failed: { label: "Échec de l’envoi", tone: "pill-danger" },
+} as const;
 const invitationDate = new Intl.DateTimeFormat("fr-SN", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Dakar" });
 
 export function BossTab({ edition, posts, staff }: { edition: Edition | null; posts: Post[]; staff: StaffList }) {
@@ -255,25 +282,43 @@ export function BossTab({ edition, posts, staff }: { edition: Edition | null; po
             </select>
           </label>
         </AdminForm>
-        {staff.map((account) => (
-          <article key={account.id} className="game-card">
-            <h3>{account.username}</h3>
-            <dl className={styles.metadata}>
-              <div><dt>Rôle</dt><dd>{staffRoles[account.role]}</dd></div>
-              {account.email && <div><dt>Adresse e-mail</dt><dd>{account.email}</dd></div>}
-              <div><dt>Compte</dt><dd>{account.active ? "Activé" : "En attente d’activation"}</dd></div>
-              {!account.active && account.deliveryStatus && <div><dt>Invitation</dt><dd>{deliveryStatuses[account.deliveryStatus]}</dd></div>}
-              {!account.active && account.expiresAt && (
-                <div>
-                  <dt>Date d’expiration</dt>
-                  <dd><time dateTime={account.expiresAt.toISOString()}>{invitationDate.format(account.expiresAt)}</time></dd>
+        <div className="stack">
+          {staff.map((account) => {
+            const delivery = account.deliveryStatus ? deliveryStatuses[account.deliveryStatus] : null;
+            return (
+              <article key={account.id} className="game-card">
+                <div className="section-head">
+                  <h3 style={{ margin: 0 }}>{account.username}</h3>
+                  <span className={`pill ${account.active ? "pill-available" : delivery?.tone ?? "pill-busy"}`}>
+                    <span className="pill-dot" aria-hidden="true" />
+                    {account.active ? "Activé" : "En attente d’activation"}
+                  </span>
                 </div>
-              )}
-            </dl>
-            {!account.active && account.email && <AdminForm action={resendStaff.bind(null, account.id)} label="Renvoyer l’invitation" />}
-          </article>
-        ))}
+                <dl className={styles.metadata}>
+                  <div><dt>Rôle</dt><dd>{staffRoles[account.role]}</dd></div>
+                  {account.email && <div><dt>Adresse e-mail</dt><dd>{account.email}</dd></div>}
+                  {!account.active && delivery && (
+                    <div>
+                      <dt>Invitation</dt>
+                      <dd><span className={`pill ${delivery.tone}`}>{delivery.label}</span></dd>
+                    </div>
+                  )}
+                  {!account.active && account.expiresAt && (
+                    <div>
+                      <dt>Date d’expiration</dt>
+                      <dd><time dateTime={account.expiresAt.toISOString()}>{invitationDate.format(account.expiresAt)}</time></dd>
+                    </div>
+                  )}
+                </dl>
+                {!account.active && account.email && (
+                  <AdminForm action={resendStaff.bind(null, account.id)} label="Renvoyer l’invitation" />
+                )}
+              </article>
+            );
+          })}
+        </div>
       </section>
+
       <section className={styles.section} aria-labelledby="boss-affectations">
         <h2 id="boss-affectations">Affectations aux postes</h2>
         {posts.length ? (
@@ -281,23 +326,33 @@ export function BossTab({ edition, posts, staff }: { edition: Edition | null; po
             {posts.map((post) => (
               <li key={post.id}>
                 {edition?.status === "preparation" ? (
-                  <Link href={{ pathname: "/admin", query: { edition: edition.id, tab: "edition" }, hash: `poste-${post.id}` }}>{post.name}</Link>
+                  <Link className="game-link" style={{ minHeight: "auto" }} href={{ pathname: "/admin", query: { edition: edition.id, tab: "edition" }, hash: `poste-${post.id}` }}>
+                    {post.name}
+                  </Link>
                 ) : <strong>{post.name}</strong>}
-                <span>{post.bossName || "À affecter"}</span>
+                <span className={`pill ${post.bossName ? "pill-available" : "pill-busy"}`}>
+                  {post.bossName || "À affecter"}
+                </span>
               </li>
             ))}
           </ul>
-        ) : <p>{edition ? "Aucun poste configuré pour cette édition." : "Crée une édition pour affecter des postes."}</p>}
+        ) : (
+          <p className="game-hint">
+            {edition ? "Aucun poste configuré pour cette édition." : "Crée une édition pour affecter des postes."}
+          </p>
+        )}
       </section>
     </div>
   );
 }
 
 function postAvailability(post: Post, status: Edition["status"], activeBosses: Set<string>) {
-  if (status === "closed") return "Fermé";
-  if (!post.bossId) return "Sans boss";
-  if (status === "in_progress") return post.busy ? "En défi" : "Disponible";
-  return activeBosses.has(post.bossId) ? "Prêt" : "Boss en attente d’activation";
+  if (status === "closed") return { label: "Fermé", tone: "pill-neutral" };
+  if (!post.bossId) return { label: "Sans boss", tone: "pill-danger" };
+  if (status === "in_progress") return post.busy ? { label: "En défi", tone: "pill-busy" } : { label: "Disponible", tone: "pill-available" };
+  return activeBosses.has(post.bossId)
+    ? { label: "Prêt", tone: "pill-available" }
+    : { label: "Boss en attente d’activation", tone: "pill-busy" };
 }
 
 export async function PilotageTab({ edition, overview, staff, accountId }: {
@@ -312,61 +367,109 @@ export async function PilotageTab({ edition, overview, staff, accountId }: {
   const open = edition.status === "in_progress";
   const title = edition.status === "closed" ? "Classement final" : "Classement provisoire";
   const activeBosses = new Set(staff.filter(({ role, active }) => role === "boss" && active).map(({ id }) => id));
+  const finaleReady = Boolean(edition.finalePhrase?.trim() && edition.finaleLocation?.trim());
+  const finalBossActive = staff.some(({ role, active }) => role === "final_boss" && active);
+  const missingBossCount = posts.filter((post) => !post.bossId || !activeBosses.has(post.bossId)).length;
 
   return (
     <>
-      <RefreshPilotage live={edition.status !== "closed"} />
+      <div className={styles.pilotageBar}>
+        <p className="game-hint" style={{ margin: 0 }}>
+          {edition.status === "closed"
+            ? "L’édition est clôturée et le classement est public."
+            : "Actualisation automatique toutes les 10 secondes."}
+        </p>
+        <RefreshPilotage live={edition.status !== "closed"} />
+      </div>
+
       <div className={styles.columns}>
         <section className={styles.section} aria-labelledby="pilotage-preparation">
           <h2 id="pilotage-preparation">{preparing ? "Préparation" : "Progression"}</h2>
-          <dl className={`game-counts ${styles.counts}`}>
-            <div><dt>Équipes inscrites</dt><dd>{teams.length}</dd></div>
-            <div><dt>{preparing ? "Équipes sans premier défi" : "Arrivées validées"}</dt>
+          <dl className={styles.kpiGrid}>
+            <div className={styles.kpiCard}>
+              <dt>Équipes inscrites</dt>
+              <dd>{teams.length}</dd>
+            </div>
+            <div className={styles.kpiCard}>
+              <dt>{preparing ? "Équipes sans premier défi" : "Arrivées validées"}</dt>
               <dd>{preparing ? teams.filter((team) => !team.firstPostId).length : ranking?.rows?.filter((team) => team.arrived).length ?? 0}</dd>
             </div>
-            <div><dt>Énigmes configurées</dt><dd>{riddles.length}</dd></div>
-            <div><dt>Postes configurés</dt><dd>{posts.length}</dd></div>
+            <div className={styles.kpiCard}>
+              <dt>Énigmes configurées</dt>
+              <dd>{riddles.length}</dd>
+            </div>
+            <div className={styles.kpiCard}>
+              <dt>Postes configurés</dt>
+              <dd>{posts.length}</dd>
+            </div>
           </dl>
+
           {preparing && (
             <>
-              <p>Finale {edition.finalePhrase?.trim() && edition.finaleLocation?.trim() ? "configurée" : "à compléter"}.</p>
-              <p>Boss final {staff.some(({ role, active }) => role === "final_boss" && active) ? "activé" : "à activer"}.</p>
-              <p>Postes sans boss actif <strong>{posts.filter((post) => !post.bossId || !activeBosses.has(post.bossId)).length}</strong></p>
+              <ul className={styles.checklist}>
+                <li>
+                  <span>Finale {finaleReady ? "configurée" : "à compléter"}.</span>
+                  <span className={`pill ${finaleReady ? "pill-available" : "pill-busy"}`}>{finaleReady ? "OK" : "Requis"}</span>
+                </li>
+                <li>
+                  <span>Boss final {finalBossActive ? "activé" : "à activer"}.</span>
+                  <span className={`pill ${finalBossActive ? "pill-available" : "pill-busy"}`}>{finalBossActive ? "OK" : "Requis"}</span>
+                </li>
+                <li>
+                  <span>Postes sans boss actif <strong>{missingBossCount}</strong></span>
+                  <span className={`pill ${missingBossCount === 0 ? "pill-available" : "pill-busy"}`}>{missingBossCount === 0 ? "OK" : "À vérifier"}</span>
+                </li>
+              </ul>
               <AdminForm action={launchEdition.bind(null, edition.id)} label="Lancer la chasse">
                 <label className="game-checkbox"><input type="checkbox" name="confirmed" required /> Confirmer le lancement</label>
               </AdminForm>
             </>
           )}
         </section>
+
         <section className={styles.section} aria-labelledby="pilotage-postes">
           <h2 id="pilotage-postes">Disponibilité des postes</h2>
           {posts.length ? (
             <ul className={styles.postList}>
-              {posts.map((post) => (
-                <li key={post.id}>
-                  <strong>{post.name}</strong>
-                  <span>{postAvailability(post, edition.status, activeBosses)}</span>
-                </li>
-              ))}
+              {posts.map((post) => {
+                const state = postAvailability(post, edition.status, activeBosses);
+                return (
+                  <li key={post.id}>
+                    <strong>{post.name}</strong>
+                    <span className={`pill ${state.tone}`}>
+                      <span className="pill-dot" aria-hidden="true" />
+                      {state.label}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
-          ) : <p>Aucun poste configuré.</p>}
+          ) : (
+            <p className="game-hint">Aucun poste configuré.</p>
+          )}
         </section>
       </div>
+
       <section className={styles.section} aria-labelledby="pilotage-classement">
         <h2 id="pilotage-classement">{title}</h2>
         {ranking?.rows?.length ? (
-          <table className="standings">
-            <thead><tr><th scope="col">Place</th><th scope="col">Équipe</th><th scope="col">Indices et fragments</th></tr></thead>
-            <tbody>{ranking.rows.map((team) => (
-              <tr key={team.id}>
-                <td>{team.place}</td>
-                <th scope="row">{team.name}{team.arrived && <small>Arrivée validée</small>}</th>
-                <td>{team.score}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        ) : <p>Aucune équipe inscrite.</p>}
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={title}>
+            <table className="standings">
+              <thead><tr><th scope="col">Place</th><th scope="col">Équipe</th><th scope="col">Indices et fragments</th></tr></thead>
+              <tbody>{ranking.rows.map((team) => (
+                <tr key={team.id}>
+                  <td>{team.place}</td>
+                  <th scope="row">{team.name}{team.arrived && <small>Arrivée validée</small>}</th>
+                  <td>{team.score}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="game-hint">Aucune équipe inscrite.</p>
+        )}
       </section>
+
       <FinalePanel editionId={edition.id} accountId={accountId} open={open} canValidate={false} candidates={[]} />
     </>
   );

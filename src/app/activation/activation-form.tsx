@@ -17,10 +17,10 @@ export function ActivationForm() {
   const [state, action, pending] = useActionState(submitActivation, null);
   if (state?.ok) {
     return (
-      <>
-        <p role="status">{state.message}</p>
-        <p><Link href="/depart">Se connecter</Link></p>
-      </>
+      <div className="stack">
+        <p className="game-status" role="status">{state.message}</p>
+        <Link className="game-button game-button-full" href="/depart">Se connecter</Link>
+      </div>
     );
   }
 
@@ -36,7 +36,9 @@ export function ActivationForm() {
       </label>
       <p className="game-hint">12 caractères minimum.</p>
       {state && <p className="game-error" role="alert">{state.message}</p>}
-      <button className="game-button" disabled={pending}>{pending ? "Activation en cours…" : "Activer mon compte"}</button>
+      <button className="game-button game-button-full" disabled={pending}>
+        {pending ? "Activation en cours…" : "Activer mon compte"}
+      </button>
       <noscript>Active JavaScript, puis rouvre ton lien d’activation.</noscript>
     </form>
   );
