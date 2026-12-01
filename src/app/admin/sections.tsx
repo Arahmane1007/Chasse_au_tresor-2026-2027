@@ -63,32 +63,58 @@ function RiddleFields({ riddle }: { riddle?: Riddle }) {
         <textarea name="answers" rows={3} placeholder="Une réponse par ligne"
           defaultValue={riddle?.answers.join("\n")} maxLength={4000} required />
       </label>
+      <p className="game-hint" style={{ marginTop: "-0.45rem" }}>
+        Insensible aux majuscules, accents, espaces en trop et apostrophes (’ ou &apos;).
+      </p>
       <label>Indice<textarea name="clue" rows={2} defaultValue={riddle?.clue} maxLength={500} required /></label>
+      <p className="game-hint" style={{ marginTop: "-0.45rem" }}>
+        Indice de lieu révélé dans le coffre après une bonne réponse.
+      </p>
       <label>Cachette<input name="hideout" defaultValue={riddle?.hideout ?? ""} maxLength={240} /></label>
       <label className="game-checkbox"><input type="checkbox" name="required" defaultChecked={riddle?.requiredForFinale ?? true} /> Requise pour la finale</label>
     </>
   );
 }
 
-function PostFields({ post, bosses }: { post?: Post; bosses: StaffList }) {
+function PostFields({
+  post,
+  bosses,
+  assignedBossIds,
+  finalePhrase,
+}: {
+  post?: Post;
+  bosses: StaffList;
+  assignedBossIds: Set<string>;
+  finalePhrase: string | null;
+}) {
+  const availableBosses = bosses.filter(({ id }) => !assignedBossIds.has(id) || id === post?.bossId);
   return (
     <>
       <label>Nom du poste<input name="name" defaultValue={post?.name} maxLength={100} required /></label>
       <label>Défi<textarea name="challenge" rows={3} defaultValue={post?.challenge} maxLength={2000} required /></label>
       <div className={styles.fieldRow}>
         <label>Fragment<input name="fragment" defaultValue={post?.fragment} maxLength={240} required /></label>
-        <label>Ordre du fragment<input type="number" name="fragmentOrder" min={1} max={10000} defaultValue={post?.fragmentOrder ?? ""} /></label>
+        <label>Ordre du fragment<input type="number" name="fragmentOrder" min={1} max={10000} placeholder="Facultatif" defaultValue={post?.fragmentOrder ?? ""} /></label>
       </div>
+      <p className="game-hint" style={{ marginTop: "-0.45rem" }}>
+        {finalePhrase ? <>Réponse finale de l’édition : <strong>{finalePhrase}</strong>. </> : null}
+        L’ordre du fragment est facultatif : il trie uniquement l’affichage dans le carnet (les équipes peuvent faire les boss dans n’importe quel ordre).
+      </p>
       <label>Emplacement<input name="location" defaultValue={post?.location ?? ""} maxLength={160} /></label>
       <PostMapCoords defaultX={post?.mapX} defaultY={post?.mapY} />
       <label>Boss affecté
         <select name="bossId" defaultValue={post?.bossId ?? ""}>
           <option value="">À affecter</option>
-          {bosses.map(({ id, username, active }) => (
+          {availableBosses.map(({ id, username, active }) => (
             <option key={id} value={id}>{username}{active ? "" : " (activation en attente)"}</option>
           ))}
         </select>
       </label>
+      {availableBosses.length === 0 && (
+        <p className="game-hint" style={{ marginTop: "-0.45rem" }}>
+          Aucun boss libre disponible. Invite un nouveau boss dans l’onglet Boss.
+        </p>
+      )}
       <label className="game-checkbox"><input type="checkbox" name="required" defaultChecked={post?.requiredForFinale ?? true} /> Requis pour la finale</label>
     </>
   );
@@ -97,6 +123,7 @@ function PostFields({ post, bosses }: { post?: Post; bosses: StaffList }) {
 export function EditionTab({ edition, overview, staff }: { edition: Edition; overview: Overview; staff: StaffList }) {
   const editable = edition.status === "preparation";
   const bosses = staff.filter(({ role }) => role === "boss");
+  const assignedBossIds = new Set(overview.posts.map((post) => post.bossId).filter((id): id is string => Boolean(id)));
 
   return (
     <>
@@ -169,7 +196,7 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
           {editable && (
             <RecordForm title="Nouveau poste">
               <AdminForm action={savePost.bind(null, edition.id, null)} label="Enregistrer le poste" resetOnSuccess>
-                <PostFields bosses={bosses} />
+                <PostFields bosses={bosses} assignedBossIds={assignedBossIds} finalePhrase={edition.finalePhrase} />
               </AdminForm>
             </RecordForm>
           )}
@@ -179,7 +206,7 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
               {editable ? (
                 <>
                   <AdminForm action={savePost.bind(null, edition.id, post.id)} label="Enregistrer le poste">
-                    <PostFields post={post} bosses={bosses} />
+                    <PostFields post={post} bosses={bosses} assignedBossIds={assignedBossIds} finalePhrase={edition.finalePhrase} />
                   </AdminForm>
                   <div className="danger-divider">
                     <AdminForm action={deletePost.bind(null, edition.id, post.id)} label="Supprimer ce poste" />

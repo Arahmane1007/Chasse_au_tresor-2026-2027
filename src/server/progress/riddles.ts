@@ -34,7 +34,13 @@ export async function getSolvedClue(teamId: string, riddleId: string) {
 }
 
 function normalizeAnswer(answer: string) {
-  return answer.normalize("NFKD").replace(/\p{M}/gu, "").trim().replace(/\s+/gu, " ").toLocaleLowerCase("fr");
+  return answer
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[\u2018\u2019\u02BC]/gu, "'")
+    .trim()
+    .replace(/\s+/gu, " ")
+    .toLocaleLowerCase("fr");
 }
 
 export async function solveRiddle(principal: PlayerPrincipal, id: string, input: string) {
