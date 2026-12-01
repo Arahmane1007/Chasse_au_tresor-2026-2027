@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession, isFinaleOfficial } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
-import { getRiddle, getSolvedClue } from "@/server/progress/riddles";
+import { getRiddle, getRiddleEditionSlug, getSolvedClue } from "@/server/progress/riddles";
 import { GamePage } from "../../game-ui";
 import { RiddleForm } from "./riddle-form";
 
@@ -11,7 +11,11 @@ export const dynamic = "force-dynamic";
 export default async function Riddle({ params }: PageProps<"/enigmes/[id]">) {
   const [{ id }, session] = await Promise.all([params, getSession()]);
   if (!isId(id)) notFound();
-  if (!session) redirect("/depart?qr=" + id);
+  if (!session) {
+    const edition = await getRiddleEditionSlug(id);
+    if (!edition) notFound();
+    redirect("/depart?" + new URLSearchParams({ edition, qr: id }).toString());
+  }
   if (session.role === "boss") redirect("/boss");
   if (isFinaleOfficial(session)) redirect("/finale");
   const game = await getRiddle(session, id);

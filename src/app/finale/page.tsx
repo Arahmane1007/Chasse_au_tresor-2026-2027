@@ -15,9 +15,11 @@ export default async function Finale() {
 
   return (
     <GamePage title="Pilotage de la finale">
+      {session.role === "admin" && <p><Link href="/admin">Organiser une édition</Link></p>}
       {game ? (
         <>
           <p>{game.edition.title}</p>
+          {game.edition.finaleLocation && <p>Chambre finale <strong>{game.edition.finaleLocation}</strong></p>}
           {game.edition.status === "in_progress" && game.edition.finalePhrase && (
             <p>Réponse attendue <strong>{game.edition.finalePhrase}</strong></p>
           )}

@@ -42,17 +42,32 @@ export async function getSession(): Promise<Principal | null> {
   return null;
 }
 
-export async function startSession(principal: Principal) {
+export async function startSession(principal: Principal, verifiedHash?: string) {
   const token = randomBytes(32).toString("base64url");
   const cookieStore = await cookies();
-  await database().insert(sessions).values({
+  const record = {
     tokenHash: digest(token),
     leaderId: principal.role === "leader" ? principal.leaderId
       : principal.role === "boss" ? principal.bossId
         : isFinaleOfficial(principal) ? principal.accountId : null,
     teamId: principal.role === "member" ? principal.teamId : null,
     expiresAt: new Date(Date.now() + sessionLifetime * 1000),
-  });
+  };
+  const db = database();
+  if (verifiedHash && record.leaderId) {
+    const accountId = record.leaderId;
+    const created = await db.transaction(async (tx) => {
+      const [account] = await tx.select({ id: leaderAccounts.id }).from(leaderAccounts).where(and(
+        eq(leaderAccounts.id, accountId), eq(leaderAccounts.passwordHash, verifiedHash),
+      )).for("share");
+      if (!account) return false;
+      await tx.insert(sessions).values(record);
+      return true;
+    });
+    if (!created) return false;
+  } else {
+    await db.insert(sessions).values(record);
+  }
   cookieStore.set(cookieName, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -60,6 +75,7 @@ export async function startSession(principal: Principal) {
     path: "/",
     maxAge: sessionLifetime,
   });
+  return true;
 }
 
 export async function endSession() {

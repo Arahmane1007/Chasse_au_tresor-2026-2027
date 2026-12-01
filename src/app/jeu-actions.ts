@@ -2,15 +2,19 @@
 
 import { redirect, RedirectType } from "next/navigation";
 import { authenticateAccount, readCredentials, registerLeader } from "@/server/access/leaders";
-import { endSession, getSession, isFinaleOfficial, startSession } from "@/server/access/sessions";
+import { endSession, getSession, isFinaleOfficial, startSession, type Principal } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
-import { createTeam, getJoinableTeam, getNotebook, getRegistrationEdition, readTeamName } from "@/server/teams/teams";
+import { createTeam, getJoinableTeam, getNotebook, getRegistrationEdition, readEditionSlug, readTeamName } from "@/server/teams/teams";
 
 export type ActionResult = { error: string; username?: string } | null;
 
 function departurePath(form: FormData) {
+  const query = new URLSearchParams();
+  const edition = readEditionSlug(form.get("edition"));
   const qr = form.get("qr");
-  return isId(qr) ? "/depart?qr=" + qr : "/depart";
+  if (edition) query.set("edition", edition);
+  if (isId(qr)) query.set("qr", qr);
+  return query.size ? "/depart?" + query.toString() : "/depart";
 }
 
 export async function loginAction(_: ActionResult, form: FormData): Promise<ActionResult> {
@@ -20,21 +24,18 @@ export async function loginAction(_: ActionResult, form: FormData): Promise<Acti
     ? await authenticateAccount(credentials.username, credentials.password)
     : undefined;
   if (!account) return { error: "Pseudo ou mot de passe incorrect.", username: credentials?.username };
-  if (account.role === "boss") {
-    await startSession({ role: "boss", bossId: account.id });
-    redirect("/boss");
+  const principal: Principal = account.role === "leader" ? { role: "leader", leaderId: account.id }
+    : account.role === "boss" ? { role: "boss", bossId: account.id }
+      : { role: account.role, accountId: account.id };
+  if (!await startSession(principal, account.passwordHash)) {
+    return { error: "Les identifiants ont changé. Réessaie avec le mot de passe actuel.", username: credentials?.username };
   }
-  if (account.role === "final_boss" || account.role === "admin") {
-    await startSession({ role: account.role, accountId: account.id });
-    redirect("/finale");
-  }
-  await startSession({ role: "leader", leaderId: account.id });
-  redirect(departurePath(form));
+  redirect(account.role === "boss" ? "/boss" : account.role === "leader" ? departurePath(form) : "/finale");
 }
 
 export async function registerAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   if (await getSession()) redirect(departurePath(form));
-  if (!await getRegistrationEdition()) return { error: "Les inscriptions sont fermées." };
+  if (!await getRegistrationEdition(readEditionSlug(form.get("edition")))) return { error: "Les inscriptions sont fermées." };
   const credentials = readCredentials(form);
   if (!credentials || credentials.password.length < 12) {
     return { error: "Saisis un pseudo de 3 à 32 caractères et un mot de passe d’au moins 12 caractères." };
@@ -50,7 +51,7 @@ export async function createTeamAction(_: ActionResult, form: FormData): Promise
   if (!session) redirect("/depart");
   if (session.role !== "leader") return { error: "Seul un chef peut créer une équipe." };
 
-  const edition = await getRegistrationEdition();
+  const edition = await getRegistrationEdition(readEditionSlug(form.get("edition")));
   if (!edition) return { error: "Les inscriptions sont fermées." };
   const name = readTeamName(form);
   if (!name) return { error: "Saisis un nom d’équipe de 3 à 48 caractères." };

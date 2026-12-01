@@ -7,11 +7,15 @@ import { editions, teams } from "../db/schema";
 const openEdition = ne(editions.status, "closed");
 const invitePattern = /^[A-Za-z0-9_-]{43}$/;
 
-export async function getRegistrationEdition() {
+export function readEditionSlug(value: unknown) {
+  return typeof value === "string" && /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(value) ? value : undefined;
+}
+
+export async function getRegistrationEdition(slug?: string) {
   const candidates = await database()
     .select()
     .from(editions)
-    .where(openEdition)
+    .where(and(openEdition, slug ? eq(editions.slug, slug) : undefined))
     .orderBy(desc(editions.status), asc(editions.slug))
     .limit(2);
   const edition = candidates[0];

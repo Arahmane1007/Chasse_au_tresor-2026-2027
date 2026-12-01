@@ -44,14 +44,17 @@ try {
   }
 
   await client.query(
-    "INSERT INTO riddles (id, edition_id, title, prompt, answers, clue) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING",
-    [riddleId, editionId, "Le signal du nord", "Quelle direction indique une boussole ?", ["nord", "le nord"], "Cherche la lanterne près du poste radio."],
+    "INSERT INTO riddles (id, edition_id, title, prompt, answers, clue, hideout) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING",
+    [riddleId, editionId, "Le signal du nord", "Quelle direction indique une boussole ?", ["nord", "le nord"], "Cherche la lanterne près du poste radio.", "Près du panneau de départ"],
   );
   await client.query(
-    "INSERT INTO boss_posts (id, edition_id, boss_id, name, challenge, fragment) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING",
+    "INSERT INTO boss_posts (id, edition_id, boss_id, name, challenge, fragment, location, map_x, map_y, fragment_order) VALUES ($1, $2, $3, $4, $5, $6, 'Hall des lanternes', 52, 43, 1) ON CONFLICT (id) DO NOTHING",
     [postId, editionId, accounts.get("boss"), "Poste radio", "Remets les trois symboles dans l’ordre indiqué par le boss.", "BOUSSOLE"],
   );
-  await client.query("UPDATE editions SET status = 'in_progress', finale_phrase = COALESCE(finale_phrase, 'BOUSSOLE') WHERE id = $1", [editionId]);
+  await client.query(
+    "UPDATE editions SET status = 'in_progress', finale_phrase = COALESCE(finale_phrase, 'BOUSSOLE'), finale_location = COALESCE(finale_location, 'Salle de la lanterne') WHERE id = $1",
+    [editionId],
+  );
   await client.query("COMMIT");
 } catch (error) {
   await client.query("ROLLBACK");

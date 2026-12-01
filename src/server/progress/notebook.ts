@@ -1,7 +1,7 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { database } from "../db";
-import { bossAttempts, bossPosts, editions, riddles, riddleSolutions } from "../db/schema";
+import { bossAttempts, bossPosts, editions, riddles, riddleSolutions, teams } from "../db/schema";
 import { getFinaleState, hasFinalePhrase } from "../edition/finale";
 
 const activeAttempt = alias(bossAttempts, "active_attempt");
@@ -12,7 +12,9 @@ export async function getProgress(teamId: string, editionId: string) {
     const [edition] = await tx.select({
       status: editions.status,
       finalePhrase: editions.finalePhrase,
-    }).from(editions).where(eq(editions.id, editionId));
+      firstPostId: teams.firstPostId,
+    }).from(editions).innerJoin(teams, and(eq(teams.editionId, editions.id), eq(teams.id, teamId)))
+      .where(eq(editions.id, editionId));
     const editionStatus = edition?.status ?? "closed";
     const clues = await tx.select({ id: riddles.id, title: riddles.title, clue: riddleSolutions.clue })
       .from(riddleSolutions)
@@ -22,9 +24,12 @@ export async function getProgress(teamId: string, editionId: string) {
       .from(bossAttempts)
       .innerJoin(bossPosts, eq(bossPosts.id, bossAttempts.postId))
       .where(and(eq(bossAttempts.teamId, teamId), eq(bossAttempts.status, "succeeded")))
-      .orderBy(asc(bossAttempts.endedAt), asc(bossAttempts.id));
+      .orderBy(sql`${bossPosts.fragmentOrder} ASC NULLS LAST`, asc(bossAttempts.endedAt), asc(bossAttempts.id));
     const posts = editionStatus === "in_progress"
-      ? await tx.select({ id: bossPosts.id, name: bossPosts.name, challenge: bossPosts.challenge, activeTeam: activeAttempt.teamId, completed: success.id })
+      ? await tx.select({
+        id: bossPosts.id, name: bossPosts.name, challenge: bossPosts.challenge, location: bossPosts.location,
+        mapX: bossPosts.mapX, mapY: bossPosts.mapY, activeTeam: activeAttempt.teamId, completed: success.id,
+      })
         .from(bossPosts)
         .leftJoin(activeAttempt, and(eq(activeAttempt.postId, bossPosts.id), eq(activeAttempt.status, "active")))
         .leftJoin(success, and(eq(success.postId, bossPosts.id), eq(success.status, "succeeded"), eq(success.teamId, teamId)))
@@ -37,9 +42,13 @@ export async function getProgress(teamId: string, editionId: string) {
       finale,
       clues,
       fragments,
+      firstPostId: editionStatus === "in_progress" ? edition.firstPostId : null,
       posts: posts.map((post) => ({
         id: post.id,
         name: post.name,
+        location: post.location,
+        mapX: post.mapX,
+        mapY: post.mapY,
         status: post.activeTeam ? "busy" as const : "available" as const,
         completed: Boolean(post.completed),
         currentChallenge: post.activeTeam === teamId ? post.challenge : null,

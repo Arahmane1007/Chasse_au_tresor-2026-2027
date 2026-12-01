@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { activateAction } from "./actions";
+
+type ActivationResult = Awaited<ReturnType<typeof activateAction>>;
+
+async function submitActivation(_: ActivationResult | null, form: FormData) {
+  form.set("token", window.location.hash.slice(1));
+  const result = await activateAction(form);
+  if (result.ok) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  return result;
+}
+
+export function ActivationForm() {
+  const [state, action, pending] = useActionState(submitActivation, null);
+  if (state?.ok) {
+    return (
+      <>
+        <p role="status">{state.message}</p>
+        <p><Link href="/depart">Se connecter</Link></p>
+      </>
+    );
+  }
+
+  return (
+    <form className="game-form" action={action} aria-busy={pending}>
+      <label>
+        Mot de passe
+        <input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required />
+      </label>
+      <label>
+        Confirmer le mot de passe
+        <input name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={256} required />
+      </label>
+      <p className="game-hint">12 caractères minimum.</p>
+      {state && <p className="game-error" role="alert">{state.message}</p>}
+      <button className="game-button" disabled={pending}>{pending ? "Activation en cours…" : "Activer mon compte"}</button>
+      <noscript>Active JavaScript, puis rouvre ton lien d’activation.</noscript>
+    </form>
+  );
+}

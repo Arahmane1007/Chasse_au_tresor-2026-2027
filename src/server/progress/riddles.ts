@@ -5,6 +5,12 @@ import { editions, riddles, riddleSolutions } from "../db/schema";
 import { getNotebook } from "../teams/teams";
 import { isId, lockEdition, refused } from "./edition";
 
+export async function getRiddleEditionSlug(id: string) {
+  const [edition] = await database().select({ slug: editions.slug }).from(riddles)
+    .innerJoin(editions, eq(editions.id, riddles.editionId)).where(eq(riddles.id, id));
+  return edition?.slug;
+}
+
 export async function getRiddle(principal: PlayerPrincipal, id: string) {
   if (!isId(id)) return null;
   const [riddle] = await database().select({
