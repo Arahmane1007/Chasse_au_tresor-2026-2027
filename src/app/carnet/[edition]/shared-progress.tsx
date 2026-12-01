@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Progress } from "@/server/progress/notebook";
+import { CampusMap } from "../../campus-map";
 
 const editionLabels = {
   preparation: "En préparation",
@@ -14,6 +15,7 @@ const editionLabels = {
 export function SharedProgress({ edition, initial, children }: { edition: string; initial: Progress; children?: ReactNode }) {
   const [progress, setProgress] = useState(initial);
   const router = useRouter();
+  const firstPost = progress.posts.find((post) => post.id === progress.firstPostId);
 
   useEffect(() => {
     if (initial.editionStatus === "closed") return;
@@ -96,15 +98,26 @@ export function SharedProgress({ edition, initial, children }: { edition: string
       {progress.editionStatus === "closed" && (
         <p><Link href={"/classement/" + encodeURIComponent(edition)}>Voir le classement final</Link></p>
       )}
+      {firstPost && (
+        <section className="game-card">
+          <h2>Premier défi attribué</h2>
+          <p><strong>{firstPost.name}</strong>{firstPost.location && " · " + firstPost.location}</p>
+          {firstPost.mapX !== null && <a href="#plan-campus">Voir le poste sur le plan</a>}
+        </section>
+      )}
       {progress.posts.length > 0 && (
         <section className="game-card" aria-labelledby="postes-titre">
           <h2 id="postes-titre">Postes de boss</h2>
           <ul className="game-posts">{progress.posts.map((post) => (
             <li key={post.id}>
               <strong>{post.name}</strong> · {post.completed ? "Validé" : post.status === "busy" ? "En défi" : "Disponible"}
+              {post.location && <span> · {post.location}</span>}
               {post.currentChallenge && <p><strong>Ton défi en cours</strong><br />{post.currentChallenge}</p>}
             </li>
           ))}</ul>
+          {progress.posts.some((post) => post.mapX !== null) && (
+            <div id="plan-campus"><h3>Plan du campus</h3><CampusMap posts={progress.posts} /></div>
+          )}
         </section>
       )}
       {progress.editionStatus !== "closed" && children}

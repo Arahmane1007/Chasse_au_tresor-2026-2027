@@ -45,6 +45,15 @@ Une fois les migrations appliquées et l’édition de démonstration chargée, 
 
 Le carnet s’actualise toutes les cinq secondes quand il est visible, et dès le retour sur l’onglet ou à la reconnexion.
 
+## Préparer une édition
+
+Après les migrations, créer un compte administrateur avec `npm run admin:create`, en fournissant `DATABASE_URL`, `ADMIN_PSEUDO` et `ADMIN_PASSWORD` au processus. En démonstration, le compte `admin-demo` donne déjà accès à **Organiser une édition**.
+
+- **Édition** permet de créer une édition, de configurer sa finale, ses énigmes et les postes sur le plan livré avec l’application. **Voir les QR à imprimer** ouvre la planche de départ et des énigmes. L’identifiant d’édition reste stable pour les QR déjà imprimés.
+- **Équipes** permet d’attribuer le premier défi, même après le lancement pour une équipe retardataire, et de réinitialiser l’accès d’un chef.
+- **Boss** permet d’inviter le personnel et de relancer un envoi. Renseigner `APP_ORIGIN`, `BREVO_API_KEY` et `BREVO_SENDER_EMAIL` côté serveur. Utiliser une adresse d’expédition vérifiée chez Brevo et l’origine HTTPS du site déployé. Le lien d’activation expire après 48 heures. Un nouvel envoi remplace le lien précédent. Si Brevo refuse la demande, le lien précédent conserve sa date d’expiration.
+- **Pilotage** affiche la progression et permet de lancer ou de clôturer l’édition. Pour lancer, renseigner la chambre et la réponse de la finale, activer le compte d’un boss final et affecter chaque poste configuré à un boss dont le compte est activé.
+
 ## Lancer les tests navigateur
 
 Une fois le conteneur PostgreSQL démarré, créer une base dédiée. L’exemple suivant utilise Edge s’il est installé.
@@ -61,7 +70,7 @@ npm run build
 npm run test:e2e
 ```
 
-Pour utiliser le Chromium de Playwright, installer le navigateur avec `npx playwright install chromium` et laisser `PLAYWRIGHT_BROWSER_CHANNEL` vide. Le test lance son propre serveur et utilise uniquement la base `_test`.
+Pour utiliser le Chromium de Playwright, installer le navigateur avec `npx playwright install chromium` et laisser `PLAYWRIGHT_BROWSER_CHANNEL` vide. Les tests lancent leur propre serveur, utilisent uniquement la base `_test` et capturent les invitations dans une passerelle Brevo locale.
 
 ## Documents du projet
 

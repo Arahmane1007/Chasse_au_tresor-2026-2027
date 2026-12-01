@@ -48,6 +48,7 @@ export async function getFinaleDashboard(official: FinaleOfficial) {
   return database().transaction(async (tx) => {
     const possible = await tx.select({
       id: editions.id, slug: editions.slug, title: editions.title, status: editions.status,
+      finaleLocation: editions.finaleLocation,
       finalePhrase: official.role === "final_boss" ? editions.finalePhrase : sql<null>`NULL`,
     }).from(editions).where(or(eq(editions.status, "in_progress"), eq(editions.status, "closed")))
       .orderBy(

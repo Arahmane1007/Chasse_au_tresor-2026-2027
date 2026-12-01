@@ -15,6 +15,7 @@ export const editions = pgTable(
     title: text("title").notNull(),
     status: editionStatus("status").notNull().default("preparation"),
     finalePhrase: text("finale_phrase"),
+    finaleLocation: text("finale_location"),
     closedAt: timestamp("closed_at", { withTimezone: true }),
   },
   (edition) => [
@@ -29,10 +30,22 @@ export const accountRole = pgEnum("account_role", ["leader", "boss", "final_boss
 export const leaderAccounts = pgTable("leader_accounts", {
   id: uuid("id").defaultRandom().primaryKey(),
   username: text("username").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  passwordHash: text("password_hash"),
   role: accountRole("role").default("leader").notNull(),
   loginAttempts: integer("login_attempts").notNull().default(0),
   loginWindowEndsAt: timestamp("login_window_ends_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const staffDelivery = pgEnum("staff_delivery", ["pending", "sending", "sent", "failed"]);
+
+export const staffInvitations = pgTable("staff_invitations", {
+  accountId: uuid("account_id").primaryKey().references(() => leaderAccounts.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  tokenHash: text("token_hash").unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  activatedAt: timestamp("activated_at", { withTimezone: true }),
+  deliveryStatus: staffDelivery("delivery_status").default("pending").notNull(),
+  sendStartedAt: timestamp("send_started_at", { withTimezone: true }),
 });
 
 export const teams = pgTable(
@@ -44,11 +57,13 @@ export const teams = pgTable(
     name: text("name").notNull(),
     normalizedName: text("normalized_name").notNull(),
     inviteToken: text("invite_token").notNull().unique(),
+    firstPostId: uuid("first_post_id"),
   },
   (team) => [
     unique("teams_id_edition_unique").on(team.id, team.editionId),
     unique("teams_edition_leader_unique").on(team.editionId, team.leaderId),
     unique("teams_edition_name_unique").on(team.editionId, team.normalizedName),
+    foreignKey({ columns: [team.firstPostId, team.editionId], foreignColumns: [bossPosts.id, bossPosts.editionId] }),
   ],
 );
 
@@ -72,6 +87,7 @@ export const riddles = pgTable("riddles", {
   prompt: text("prompt").notNull(),
   answers: text("answers").array().notNull(),
   clue: text("clue").notNull(),
+  hideout: text("hideout"),
   requiredForFinale: boolean("required_for_finale").default(true).notNull(),
 }, (riddle) => [
   unique("riddles_id_edition_unique").on(riddle.id, riddle.editionId),
@@ -92,14 +108,24 @@ export const riddleSolutions = pgTable("riddle_solutions", {
 export const bossPosts = pgTable("boss_posts", {
   id: uuid("id").defaultRandom().primaryKey(),
   editionId: uuid("edition_id").notNull().references(() => editions.id),
-  bossId: uuid("boss_id").notNull().references(() => leaderAccounts.id),
+  bossId: uuid("boss_id").references(() => leaderAccounts.id),
   name: text("name").notNull(),
   challenge: text("challenge").notNull(),
   fragment: text("fragment").notNull(),
+  location: text("location"),
+  mapX: integer("map_x"),
+  mapY: integer("map_y"),
+  fragmentOrder: integer("fragment_order"),
   requiredForFinale: boolean("required_for_finale").default(true).notNull(),
 }, (post) => [
   unique("boss_posts_id_edition_unique").on(post.id, post.editionId),
   unique("boss_posts_edition_boss_unique").on(post.editionId, post.bossId),
+  unique("boss_posts_edition_fragment_order_unique").on(post.editionId, post.fragmentOrder),
+  check("boss_posts_valid_map_point", sql`
+    (${post.mapX} IS NULL AND ${post.mapY} IS NULL) OR
+    (${post.mapX} IS NOT NULL AND ${post.mapY} IS NOT NULL AND ${post.mapX} BETWEEN 0 AND 100 AND ${post.mapY} BETWEEN 0 AND 100)
+  `),
+  check("boss_posts_positive_fragment_order", sql`${post.fragmentOrder} IS NULL OR ${post.fragmentOrder} > 0`),
 ]);
 
 export const bossAttemptStatus = pgEnum("boss_attempt_status", ["active", "succeeded", "ended"]);

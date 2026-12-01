@@ -242,3 +242,37 @@ h1 {
   font-weight: 400;
   color: #526357;
 }
+
+.campus-map {
+  margin: 0;
+}
+
+.campus-map-image {
+  position: relative;
+  width: min(100%, 40rem);
+}
+
+.campus-map-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.campus-map-point {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  outline: 2px solid white;
+  background: #17392b;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
+
+.campus-map-legend {
+  padding-inline-start: 1.5rem;
+}
