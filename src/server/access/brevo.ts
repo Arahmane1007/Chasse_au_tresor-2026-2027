@@ -47,8 +47,8 @@ export async function sendInvitationEmail(email: string, username: string, token
       to: [{ email }],
       subject: "Active ton accès à La Piste du Bouki",
       textContent: [
-        `Ton pseudo pour La Piste du Bouki est ${username}.`,
-        "Ouvre le lien suivant dans les 48 heures pour définir ton mot de passe.",
+        `Tu es invité à rejoindre le personnel de La Piste du Bouki (pseudo par défaut : ${username}).`,
+        "Ouvre le lien suivant dans les 48 heures pour choisir ton pseudo si tu le souhaites et définir ton mot de passe. Tu pourras ensuite te connecter avec ton pseudo ou cette adresse e-mail.",
         link.href,
       ].join("\n\n"),
     }),

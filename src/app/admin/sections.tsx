@@ -305,8 +305,16 @@ export function BossTab({ edition, posts, staff }: { edition: Edition | null; po
       <section className={styles.section} aria-labelledby="boss-invitations">
         <h2 id="boss-invitations">Invitations et activation</h2>
         <AdminForm action={inviteStaff} label="Envoyer l’invitation" resetOnSuccess>
-          <label>Pseudo
-            <input name="username" minLength={3} maxLength={32} autoComplete="off" autoCapitalize="none" spellCheck={false} required />
+          <label>Pseudo (facultatif)
+            <input
+              name="username"
+              minLength={3}
+              maxLength={32}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="Généré depuis l’e-mail si vide"
+            />
           </label>
           <label>Adresse e-mail<input type="email" name="email" maxLength={254} required /></label>
           <label>Rôle

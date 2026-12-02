@@ -24,7 +24,7 @@ export function ChefForm({ registration, qr, edition }: { registration: boolean;
           {qr && <input type="hidden" name="qr" value={qr} />}
           {edition && <input type="hidden" name="edition" value={edition} />}
           <label>
-            Pseudo
+            {registration ? "Pseudo" : "Pseudo ou e-mail"}
             <input
               key={state?.username}
               name="pseudo"

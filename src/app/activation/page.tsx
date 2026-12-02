@@ -16,7 +16,7 @@ export default function ActivationPage() {
     >
       <p className="eyebrow">Activation du compte</p>
       <h1>Activer mon accès</h1>
-      <p className="lede">Choisis un mot de passe personnel pour activer ton accès boss ou boss final.</p>
+      <p className="lede">Choisis ton pseudo (facultatif) et ton mot de passe personnel pour activer ton accès boss ou boss final.</p>
       <ActivationForm />
     </SplitPage>
   );

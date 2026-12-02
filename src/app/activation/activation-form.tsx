@@ -27,6 +27,19 @@ export function ActivationForm() {
   return (
     <form className="game-form" action={action} aria-busy={pending}>
       <label>
+        Pseudo (facultatif)
+        <input
+          name="username"
+          minLength={3}
+          maxLength={32}
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="Laisse vide pour conserver le pseudo attribué"
+        />
+      </label>
+      <p className="game-hint">3 à 32 caractères (lettres, chiffres, ., -, _). Tu pourras aussi te connecter avec ton e-mail.</p>
+      <label>
         Mot de passe
         <input name="password" type="password" autoComplete="new-password" minLength={5} maxLength={256} required />
       </label>

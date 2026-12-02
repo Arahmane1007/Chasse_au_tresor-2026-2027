@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect, RedirectType } from "next/navigation";
-import { authenticateAccount, readCredentials, registerLeader } from "@/server/access/leaders";
+import { authenticateAccount, readCredentials, readLoginCredentials, registerLeader } from "@/server/access/leaders";
 import { endSession, getSession, isFinaleOfficial, startSession, type Principal } from "@/server/access/sessions";
 import { isId } from "@/server/progress/edition";
 import { createTeam, getJoinableTeam, getNotebook, getRegistrationEdition, readEditionSlug, readTeamName } from "@/server/teams/teams";
@@ -19,16 +19,23 @@ function departurePath(form: FormData) {
 
 export async function loginAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   if (await getSession()) redirect(departurePath(form));
-  const credentials = readCredentials(form);
+  const credentials = readLoginCredentials(form);
   const account = credentials?.password
-    ? await authenticateAccount(credentials.username, credentials.password)
+    ? await authenticateAccount(credentials.identifier, credentials.password)
     : undefined;
-  if (!account) return { error: "Pseudo ou mot de passe incorrect.", username: credentials?.username };
+  if (!account) {
+    const rawIdentifier = form.get("pseudo");
+    const isEmail = credentials?.kind === "email" || (typeof rawIdentifier === "string" && rawIdentifier.includes("@"));
+    return {
+      error: isEmail ? "Adresse e-mail ou mot de passe incorrect." : "Pseudo ou mot de passe incorrect.",
+      username: credentials?.identifier,
+    };
+  }
   const principal: Principal = account.role === "leader" ? { role: "leader", leaderId: account.id }
     : account.role === "boss" ? { role: "boss", bossId: account.id }
       : { role: account.role, accountId: account.id };
   if (!await startSession(principal, account.passwordHash)) {
-    return { error: "Les identifiants ont changé. Réessaie avec le mot de passe actuel.", username: credentials?.username };
+    return { error: "Les identifiants ont changé. Réessaie avec le mot de passe actuel.", username: credentials?.identifier };
   }
   redirect(account.role === "boss" ? "/boss" : account.role === "leader" ? departurePath(form) : "/finale");
 }

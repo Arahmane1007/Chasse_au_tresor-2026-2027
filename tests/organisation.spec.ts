@@ -228,3 +228,61 @@ test("l’admin prépare l’édition, imprime ses QR, invite le boss et lance l
     }
   }
 });
+
+test("un boss invité sans pseudo choisit son pseudo à l’activation et se connecte par e-mail ou pseudo", async ({ page, browser, request }) => {
+  test.setTimeout(60_000);
+  const db = new Pool({ connectionString: process.env.TEST_DATABASE_URL! });
+  const id = randomUUID().slice(0, 8);
+  const admin = "admin-perso-" + id;
+  const email = "perso-" + id + "@example.test";
+  const chosenPseudo = "mon-pseudo-" + id;
+  const worker = await browser.newPage({ baseURL: origin });
+
+  try {
+    await db.query("INSERT INTO leader_accounts (username, password_hash, role) VALUES ($1, $2, 'admin')", [admin, await hash(password)]);
+    await page.goto("/admin");
+    await credentials(page, admin);
+    await page.getByRole("link", { name: "Organiser une édition" }).click();
+    await expect(page.getByRole("heading", { name: "Organisation de la chasse" })).toBeVisible();
+    await page.getByRole("link", { name: "Boss", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Invitations et activation" })).toBeVisible();
+
+    await page.getByLabel("Adresse e-mail").fill(email.toUpperCase());
+    await page.getByLabel("Rôle").selectOption("boss");
+    await page.getByRole("button", { name: "Envoyer l’invitation", exact: true }).click();
+    await expect(page.getByText("Invitation envoyée.", { exact: true })).toBeVisible();
+
+    const response = await request.get("http://127.0.0.1:3220/messages", { params: { to: email } });
+    expect(response.ok()).toBe(true);
+    const mails = await response.json() as { textContent: string }[];
+    expect(mails).toHaveLength(1);
+    const link = mails[0].textContent.match(/https?:\/\/[^\s]+\/activation#[A-Za-z0-9_-]{43}/)?.[0];
+    expect(link).toBeTruthy();
+
+    await worker.goto(link!);
+    await worker.getByLabel("Pseudo").fill(chosenPseudo);
+    await worker.getByLabel("Mot de passe", { exact: true }).fill(password);
+    await worker.getByLabel("Confirmer le mot de passe").fill(password);
+    await worker.getByRole("button", { name: "Activer mon compte" }).click();
+    await expect(worker.getByRole("status")).toContainText("Compte activé");
+    await expect(worker.getByRole("status")).toContainText(chosenPseudo);
+
+    // Connexion par adresse e-mail (insensible à la casse)
+    await worker.goto("/depart");
+    await credentials(worker, email.toUpperCase());
+    await expect(worker).toHaveURL(/\/boss$/);
+    await worker.getByRole("button", { name: "Se déconnecter" }).click();
+    await expect(worker).toHaveURL(/\/depart$/);
+
+    // Connexion par le pseudo choisi
+    await credentials(worker, chosenPseudo);
+    await expect(worker).toHaveURL(/\/boss$/);
+  } finally {
+    await worker.close();
+    try {
+      await db.query("DELETE FROM leader_accounts WHERE username = ANY($1)", [[admin, chosenPseudo, "perso-" + id]]);
+    } finally {
+      await db.end();
+    }
+  }
+});

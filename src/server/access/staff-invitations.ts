@@ -4,10 +4,9 @@ import { database } from "../db";
 import { leaderAccounts, staffInvitations } from "../db/schema";
 import { isId } from "../progress/edition";
 import { sendInvitationEmail } from "./brevo";
-import { hashPassword, normalizeUsername } from "./leaders";
+import { hashPassword, normalizeEmail, normalizeUsername } from "./leaders";
 
 const staffRoles = ["boss", "final_boss", "admin"] as const;
-const emailPattern = /^[^\s@<>]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
 type StaffRole = (typeof staffRoles)[number];
@@ -18,6 +17,24 @@ const activationError = "Le lien d’activation est invalide ou a expiré.";
 
 function tokenDigest(token: string) {
   return createHash("sha256").update(token).digest("hex");
+}
+
+function buildFallbackUsername(email: string, suffix = "") {
+  const local = email.split("@")[0] ?? "boss";
+  const cleaned = local
+    .normalize("NFKC")
+    .toLocaleLowerCase("fr")
+    .replace(/[^\p{L}\p{N}_.-]+/gu, "-")
+    .replace(/^-+|-+$/g, "");
+  const base = cleaned.length >= 3 ? cleaned : `boss-${cleaned || "esp"}`;
+  const maxBase = Math.max(3, 32 - suffix.length);
+  return base.slice(0, maxBase) + suffix;
+}
+
+function isUniqueViolation(error: unknown) {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; cause?: { code?: unknown } };
+  return candidate.code === "23505" || candidate.cause?.code === "23505";
 }
 
 export async function listStaff() {
@@ -37,25 +54,50 @@ export async function listStaff() {
 
 export async function createStaffInvitation(form: FormData): Promise<InvitationResult> {
   const rawUsername = form.get("username");
-  const username = typeof rawUsername === "string" ? normalizeUsername(rawUsername) : null;
+  const trimmedUsername = typeof rawUsername === "string" ? rawUsername.trim() : "";
+  const explicitUsername = trimmedUsername ? normalizeUsername(trimmedUsername) : null;
   const rawEmail = form.get("email");
-  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+  const email = typeof rawEmail === "string" ? normalizeEmail(rawEmail) : null;
   const role = form.get("role");
 
-  if (!username || email.length > 254 || !emailPattern.test(email) || (role !== "boss" && role !== "final_boss")) {
-    return { ok: false, message: "Vérifie le pseudo, l’adresse e-mail et le rôle." };
+  if ((trimmedUsername && !explicitUsername) || !email || (role !== "boss" && role !== "final_boss")) {
+    return { ok: false, message: "Vérifie le pseudo (3 à 32 caractères), l’adresse e-mail et le rôle." };
   }
 
   try {
-    const accountId = await database().transaction(async (tx) => {
-      const [account] = await tx.insert(leaderAccounts).values({ username, role })
-        .onConflictDoNothing({ target: leaderAccounts.username }).returning({ id: leaderAccounts.id });
-      if (!account) return null;
-      await tx.insert(staffInvitations).values({ accountId: account.id, email });
-      return account.id;
+    const created = await database().transaction(async (tx): Promise<{ ok: false; message: string } | { ok: true; accountId: string }> => {
+      const [existingEmail] = await tx.select({ accountId: staffInvitations.accountId })
+        .from(staffInvitations)
+        .where(sql`lower(${staffInvitations.email}) = ${email}`)
+        .limit(1);
+      if (existingEmail) return { ok: false, message: "Cette adresse e-mail est déjà utilisée par un membre du personnel." };
+
+      let accountId: string | undefined;
+      if (explicitUsername) {
+        const [account] = await tx.insert(leaderAccounts).values({ username: explicitUsername, role })
+          .onConflictDoNothing({ target: leaderAccounts.username }).returning({ id: leaderAccounts.id });
+        if (!account) return { ok: false, message: "Ce pseudo est déjà utilisé." };
+        accountId = account.id;
+      } else {
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const suffix = attempt === 0 ? "" : `-${randomBytes(2).toString("hex")}`;
+          const candidate = normalizeUsername(buildFallbackUsername(email, suffix));
+          if (!candidate) continue;
+          const [account] = await tx.insert(leaderAccounts).values({ username: candidate, role })
+            .onConflictDoNothing({ target: leaderAccounts.username }).returning({ id: leaderAccounts.id });
+          if (account) {
+            accountId = account.id;
+            break;
+          }
+        }
+      }
+      if (!accountId) return { ok: false, message: "Impossible de générer un pseudo unique. Saisis un pseudo manuellement." };
+
+      await tx.insert(staffInvitations).values({ accountId, email });
+      return { ok: true, accountId };
     });
-    if (!accountId) return { ok: false, message: "Ce pseudo est déjà utilisé." };
-    return resendStaffInvitation(accountId);
+    if (!created.ok) return created;
+    return resendStaffInvitation(created.accountId);
   } catch {
     return { ok: false, message: "Impossible d’enregistrer l’invitation pour le moment. Réessaie." };
   }
@@ -114,6 +156,13 @@ export async function activateStaffInvitation(form: FormData): Promise<Invitatio
   const token = form.get("token");
   if (typeof token !== "string" || !tokenPattern.test(token)) return { ok: false, message: activationError };
 
+  const rawUsername = form.get("username");
+  const trimmedUsername = typeof rawUsername === "string" ? rawUsername.trim() : "";
+  const chosenUsername = trimmedUsername ? normalizeUsername(trimmedUsername) : null;
+  if (trimmedUsername && !chosenUsername) {
+    return { ok: false, message: "Choisis un pseudo de 3 à 32 caractères (lettres, chiffres, points, tirets ou _)." };
+  }
+
   const password = form.get("password");
   if (typeof password !== "string" || password.length < 5 || Buffer.byteLength(password) > 256) {
     return { ok: false, message: "Saisis un mot de passe d’au moins 5 caractères et de 256 octets maximum." };
@@ -131,19 +180,34 @@ export async function activateStaffInvitation(form: FormData): Promise<Invitatio
     if (!candidate) return { ok: false, message: activationError };
 
     const passwordHash = await hashPassword(password);
-    const activated = await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
       const [invitation] = await tx.select({ accountId: staffInvitations.accountId }).from(staffInvitations)
         .where(validInvitation).for("update");
-      if (!invitation) return false;
+      if (!invitation) return { status: "invalid" as const };
+
+      if (chosenUsername) {
+        const [taken] = await tx.select({ id: leaderAccounts.id }).from(leaderAccounts)
+          .where(and(
+            eq(leaderAccounts.username, chosenUsername),
+            ne(leaderAccounts.id, invitation.accountId),
+          ))
+          .limit(1);
+        if (taken) return { status: "username_taken" as const };
+      }
 
       const [account] = await tx.update(leaderAccounts)
-        .set({ passwordHash, loginAttempts: 0, loginWindowEndsAt: sql`clock_timestamp()` })
+        .set({
+          ...(chosenUsername ? { username: chosenUsername } : {}),
+          passwordHash,
+          loginAttempts: 0,
+          loginWindowEndsAt: sql`clock_timestamp()`,
+        })
         .where(and(
           eq(leaderAccounts.id, invitation.accountId),
           isNull(leaderAccounts.passwordHash),
           inArray(leaderAccounts.role, staffRoles),
-        )).returning({ id: leaderAccounts.id });
-      if (!account) return false;
+        )).returning({ id: leaderAccounts.id, username: leaderAccounts.username });
+      if (!account) return { status: "invalid" as const };
 
       await tx.update(staffInvitations).set({
         tokenHash: null,
@@ -152,10 +216,21 @@ export async function activateStaffInvitation(form: FormData): Promise<Invitatio
         deliveryStatus: "sent",
         sendStartedAt: null,
       }).where(eq(staffInvitations.accountId, account.id));
-      return true;
+      return { status: "ok" as const, username: account.username };
     });
-    return activated ? { ok: true, message: "Compte activé" } : { ok: false, message: activationError };
-  } catch {
+
+    if (result.status === "username_taken") {
+      return { ok: false, message: "Ce pseudo est déjà utilisé. Choisis-en un autre." };
+    }
+    if (result.status !== "ok") return { ok: false, message: activationError };
+    return {
+      ok: true,
+      message: `Compte activé ! Tu peux te connecter avec le pseudo « ${result.username} » ou ton adresse e-mail.`,
+    };
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return { ok: false, message: "Ce pseudo est déjà utilisé. Choisis-en un autre." };
+    }
     return { ok: false, message: "Impossible d’activer le compte pour le moment. Réessaie." };
   }
 }
