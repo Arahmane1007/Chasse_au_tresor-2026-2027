@@ -37,8 +37,8 @@ export async function registerAction(_: ActionResult, form: FormData): Promise<A
   if (await getSession()) redirect(departurePath(form));
   if (!await getRegistrationEdition(readEditionSlug(form.get("edition")))) return { error: "Les inscriptions sont fermées." };
   const credentials = readCredentials(form);
-  if (!credentials || credentials.password.length < 12) {
-    return { error: "Saisis un pseudo de 3 à 32 caractères et un mot de passe d’au moins 12 caractères." };
+  if (!credentials || credentials.password.length < 5) {
+    return { error: "Saisis un pseudo de 3 à 32 caractères et un mot de passe d’au moins 5 caractères." };
   }
   const leaderId = await registerLeader(credentials.username, credentials.password);
   if (!leaderId) return { error: "Ce pseudo est déjà utilisé. Essaie de te connecter ou choisis un autre pseudo." };

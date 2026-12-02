@@ -115,8 +115,8 @@ export async function activateStaffInvitation(form: FormData): Promise<Invitatio
   if (typeof token !== "string" || !tokenPattern.test(token)) return { ok: false, message: activationError };
 
   const password = form.get("password");
-  if (typeof password !== "string" || password.length < 12 || Buffer.byteLength(password) > 256) {
-    return { ok: false, message: "Saisis un mot de passe d’au moins 12 caractères et de 256 octets maximum." };
+  if (typeof password !== "string" || password.length < 5 || Buffer.byteLength(password) > 256) {
+    return { ok: false, message: "Saisis un mot de passe d’au moins 5 caractères et de 256 octets maximum." };
   }
   if (password !== form.get("confirmation")) return { ok: false, message: "Les deux mots de passe doivent être identiques." };
 

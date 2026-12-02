@@ -41,12 +41,12 @@ export function ChefForm({ registration, qr, edition }: { registration: boolean;
               name="password"
               type="password"
               autoComplete={registration ? "new-password" : "current-password"}
-              minLength={registration ? 12 : undefined}
+              minLength={registration ? 5 : undefined}
               maxLength={256}
               required
             />
           </label>
-          {registration && <p className="game-hint">12 caractères minimum. Les espaces sont autorisés dans le mot de passe.</p>}
+          {registration && <p className="game-hint">5 caractères minimum. Les espaces sont autorisés dans le mot de passe.</p>}
         </>
       )}
     </GameForm>

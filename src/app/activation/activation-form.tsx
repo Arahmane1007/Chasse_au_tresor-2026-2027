@@ -28,13 +28,13 @@ export function ActivationForm() {
     <form className="game-form" action={action} aria-busy={pending}>
       <label>
         Mot de passe
-        <input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required />
+        <input name="password" type="password" autoComplete="new-password" minLength={5} maxLength={256} required />
       </label>
       <label>
         Confirmer le mot de passe
-        <input name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={256} required />
+        <input name="confirmation" type="password" autoComplete="new-password" minLength={5} maxLength={256} required />
       </label>
-      <p className="game-hint">12 caractères minimum.</p>
+      <p className="game-hint">5 caractères minimum.</p>
       {state && <p className="game-error" role="alert">{state.message}</p>}
       <button className="game-button game-button-full" disabled={pending}>
         {pending ? "Activation en cours…" : "Activer mon compte"}

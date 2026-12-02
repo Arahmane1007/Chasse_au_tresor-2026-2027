@@ -142,8 +142,8 @@ export async function assignFirstPost(editionId: string, teamId: string, _: Acti
 export async function resetLeader(editionId: string, teamId: string, _: ActionResult, form: FormData) {
   return adminCommand(async () => {
     const password = form.get("password");
-    if (!isId(editionId) || !isId(teamId) || typeof password !== "string" || password.length < 12 || Buffer.byteLength(password) > 256) {
-      return declined("Choisis un mot de passe de 12 caractères ou plus.");
+    if (!isId(editionId) || !isId(teamId) || typeof password !== "string" || password.length < 5 || Buffer.byteLength(password) > 256) {
+      return declined("Choisis un mot de passe de 5 caractères ou plus.");
     }
     return resetTeamLeader(editionId, teamId, password);
   });

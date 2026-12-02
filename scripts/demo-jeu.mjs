@@ -9,8 +9,8 @@ if (!database || !["localhost", "127.0.0.1"].includes(database.hostname)
   || !["/piste_hyene", "/piste_hyene_test"].includes(database.pathname)) {
   throw new Error("La démonstration nécessite une base locale piste_hyene ou piste_hyene_test.");
 }
-if (!password || password.length < 12 || Buffer.byteLength(password) > 256) {
-  throw new Error("Définis DEMO_BOSS_PASSWORD avec au moins douze caractères.");
+if (!password || password.length < 5 || Buffer.byteLength(password) > 256) {
+  throw new Error("Définis DEMO_BOSS_PASSWORD avec au moins 5 caractères.");
 }
 
 const username = "boss-demo";

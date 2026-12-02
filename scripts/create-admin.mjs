@@ -6,8 +6,8 @@ const username = process.env.ADMIN_PSEUDO?.trim().normalize("NFKC").toLocaleLowe
 const password = process.env.ADMIN_PASSWORD;
 
 if (!connectionString) throw new Error("Définis DATABASE_URL vers la base déjà migrée.");
-if (!/^[\p{L}\p{N}_.-]{3,32}$/u.test(username) || !password || password.length < 12 || Buffer.byteLength(password) > 256) {
-  throw new Error("Renseigne ADMIN_PSEUDO et ADMIN_PASSWORD. Le mot de passe doit contenir au moins 12 caractères.");
+if (!/^[\p{L}\p{N}_.-]{3,32}$/u.test(username) || !password || password.length < 5 || Buffer.byteLength(password) > 256) {
+  throw new Error("Renseigne ADMIN_PSEUDO et ADMIN_PASSWORD. Le mot de passe doit contenir au moins 5 caractères.");
 }
 
 const passwordHash = await hash(password, { memoryCost: 19_456, timeCost: 2, parallelism: 1 });

@@ -279,7 +279,7 @@ export function TeamsTab({ edition, overview }: { edition: Edition; overview: Ov
               <p className="game-hint">Vérifie l’identité du chef avant de réinitialiser son mot de passe.</p>
               <AdminForm action={resetLeader.bind(null, edition.id, team.id)} label="Réinitialiser le mot de passe" resetOnSuccess>
                 <label>Nouveau mot de passe
-                  <input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required />
+                  <input name="password" type="password" autoComplete="new-password" minLength={5} maxLength={256} required />
                 </label>
               </AdminForm>
             </RecordForm>
