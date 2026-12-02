@@ -259,18 +259,19 @@ export function SharedProgress({ edition, initial, children }: { edition: string
       </section>
 
       {/* Écran 03 : Plan du campus et Postes de boss */}
-      {progress.posts.length > 0 && (
+      {(progress.posts.length > 0 || progress.qrPins.length > 0) && (
         <section className="game-card" id="plan-campus" aria-labelledby="postes-titre">
           <div className="section-head">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
               <Image src={boussole} alt="" aria-hidden="true" width={46} height={46} style={{ objectFit: "contain" }} />
               <div>
-                <h2 id="postes-titre" style={{ margin: 0 }}>Postes de boss</h2>
-                <p className="game-hint" style={{ margin: 0 }}>Repère les boss et vérifie leur disponibilité en direct.</p>
+                <h2 id="postes-titre" style={{ margin: 0 }}>{progress.qrPins.length > 0 ? "Plan du campus et postes" : "Postes de boss"}</h2>
+                <p className="game-hint" style={{ margin: 0 }}>{progress.qrPins.length > 0 ? "Repère les boss (cercles) et les zones de QR codes (carrés Q) sur le plan." : "Repère les boss et vérifie leur disponibilité en direct."}</p>
               </div>
             </div>
           </div>
 
+          {progress.posts.length > 0 && (
           <div className="filter-row" role="group" aria-label="Filtrer les boss">
             {([
               ["all", "Tous les boss"],
@@ -290,16 +291,18 @@ export function SharedProgress({ edition, initial, children }: { edition: string
             ))}
           </div>
 
-          <div className={progress.posts.some((post) => post.mapX !== null) ? "map-layout" : undefined}>
-            {progress.posts.some((post) => post.mapX !== null) && (
+          )}
+
+          <div className={progress.posts.length > 0 && (progress.posts.some((post) => post.mapX !== null) || progress.qrPins.length > 0) ? "map-layout" : undefined}>
+            {(progress.posts.some((post) => post.mapX !== null) || progress.qrPins.length > 0) && (
               <div>
                 <h3 style={{ marginBottom: "0.6rem" }}>Plan du campus</h3>
-                <CampusMap posts={progress.posts} highlightId={progress.firstPostId} />
+                <CampusMap posts={progress.posts} riddles={progress.qrPins} highlightId={progress.firstPostId} />
               </div>
             )}
 
             <div>
-              {visiblePosts.length > 0 ? (
+              {progress.posts.length === 0 ? null : visiblePosts.length > 0 ? (
                 <ul className="game-posts">
                   {visiblePosts.map((post) => {
                     const num = mapIndexByPost.get(post.id);

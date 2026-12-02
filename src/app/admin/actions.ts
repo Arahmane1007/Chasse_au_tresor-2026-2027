@@ -86,11 +86,16 @@ export async function saveRiddle(editionId: string, riddleId: string | null, _: 
     const answers = text(form, "answers", 4_000)?.split(/\r?\n/).map((answer) => answer.trim()).filter(Boolean);
     const clue = text(form, "clue", 500);
     const hideout = optionalText(form, "hideout", 240);
+    const mapX = integer(form, "mapX", 0, 100);
+    const mapY = integer(form, "mapY", 0, 100);
     if (!isId(editionId) || (riddleId !== null && !isId(riddleId)) || !title || !prompt || !clue || !answers?.length
       || hideout === undefined || answers.some((answer) => answer.length > 256)) {
       return declined("Vérifie le titre, l’énoncé, les réponses, l’indice et la cachette.");
     }
-    return storeRiddle(editionId, riddleId, { title, prompt, answers, clue, hideout, requiredForFinale: form.has("required") });
+    if (mapX === undefined || mapY === undefined || (mapX === null) !== (mapY === null)) {
+      return declined("Renseigne les deux positions entre 0 et 100.");
+    }
+    return storeRiddle(editionId, riddleId, { title, prompt, answers, clue, hideout, mapX, mapY, requiredForFinale: form.has("required") });
   });
 }
 

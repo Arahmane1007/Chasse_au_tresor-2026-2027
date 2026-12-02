@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { database } from "../db";
 import { bossAttempts, bossPosts, editions, leaderAccounts, riddles, riddleSolutions, teams } from "../db/schema";
@@ -37,6 +37,18 @@ export async function getProgress(teamId: string, editionId: string) {
         .leftJoin(success, and(eq(success.postId, bossPosts.id), eq(success.status, "succeeded"), eq(success.teamId, teamId)))
         .where(eq(bossPosts.editionId, editionId)).orderBy(asc(bossPosts.name))
       : [];
+    const qrPins = editionStatus === "in_progress"
+      ? await tx.select({
+        id: riddles.id,
+        mapX: riddles.mapX,
+        mapY: riddles.mapY,
+        solved: sql<boolean>`${riddleSolutions.riddleId} IS NOT NULL`,
+      })
+        .from(riddles)
+        .leftJoin(riddleSolutions, and(eq(riddleSolutions.riddleId, riddles.id), eq(riddleSolutions.teamId, teamId)))
+        .where(and(eq(riddles.editionId, editionId), isNotNull(riddles.mapX), isNotNull(riddles.mapY)))
+        .orderBy(asc(riddles.title), asc(riddles.id))
+      : [];
     const [totals] = await tx.select({
       riddles: sql<number>`(select count(*)::int from ${riddles} where ${riddles.editionId} = ${editionId})`,
       posts: sql<number>`(select count(*)::int from ${bossPosts} where ${bossPosts.editionId} = ${editionId})`,
@@ -48,6 +60,7 @@ export async function getProgress(teamId: string, editionId: string) {
       finale,
       clues,
       fragments,
+      qrPins,
       totalRiddles: totals?.riddles ?? clues.length,
       totalPosts: totals?.posts ?? posts.length,
       firstPostId: editionStatus === "in_progress" ? edition.firstPostId : null,

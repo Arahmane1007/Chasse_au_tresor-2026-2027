@@ -71,6 +71,7 @@ function RiddleFields({ riddle }: { riddle?: Riddle }) {
         Indice de lieu révélé dans le coffre après une bonne réponse.
       </p>
       <label>Cachette<input name="hideout" defaultValue={riddle?.hideout ?? ""} maxLength={240} /></label>
+      <PostMapCoords defaultX={riddle?.mapX} defaultY={riddle?.mapY} targetLabel="le QR code" />
       <label className="game-checkbox"><input type="checkbox" name="required" defaultChecked={riddle?.requiredForFinale ?? true} /> Requise pour la finale</label>
     </>
   );
@@ -230,8 +231,16 @@ export function EditionTab({ edition, overview, staff }: { edition: Edition; ove
       </div>
 
       <section className={styles.section} aria-labelledby="edition-carte">
-        <h2 id="edition-carte">Carte des postes</h2>
-        <CampusMap posts={overview.posts} />
+        <h2 id="edition-carte">Carte du campus (postes et QR)</h2>
+        <CampusMap
+          posts={overview.posts}
+          riddles={overview.riddles.map((riddle) => ({
+            id: riddle.id,
+            label: riddle.title,
+            mapX: riddle.mapX,
+            mapY: riddle.mapY,
+          }))}
+        />
       </section>
     </>
   );

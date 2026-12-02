@@ -137,6 +137,8 @@ test("l’admin prépare l’édition, imprime ses QR, invite le boss et lance l
     await riddleFields.getByLabel("Réponses acceptées").fill("nord\nle nord");
     await riddleFields.getByLabel("Indice").fill("Cherche la lanterne dans le hall.");
     await riddleFields.getByLabel("Cachette").fill("Derrière le panneau de départ");
+    await riddleFields.getByLabel("Position horizontale (%)").fill("25");
+    await riddleFields.getByLabel("Position verticale (%)").fill("35");
     await riddleFields.getByRole("button", { name: "Enregistrer l’énigme" }).click();
     await expect(page.locator("summary").getByText(riddle, { exact: true })).toBeVisible();
 
@@ -205,6 +207,8 @@ test("l’admin prépare l’édition, imprime ses QR, invite le boss et lance l
     await expect(page.getByText("En cours", { exact: true })).toBeVisible();
     await expect(player.getByRole("heading", { name: "Premier défi attribué" })).toBeVisible({ timeout: 12_000 });
     await expect(player.getByRole("img", { name: "Plan du campus de l’ESP" })).toBeVisible();
+    await expect(player.getByText("QR 1", { exact: true })).toBeVisible();
+    await expect(player.getByText(riddle)).toHaveCount(0);
     await player.goto(riddleUrl!);
     await expect(player.getByText("Quelle direction indique la balise ?")).toBeVisible();
 

@@ -7,9 +7,11 @@ import campus from "../../../docs/references/Map ESP.jpeg";
 export function PostMapCoords({
   defaultX,
   defaultY,
+  targetLabel = "le poste",
 }: {
   defaultX: number | null | undefined;
   defaultY: number | null | undefined;
+  targetLabel?: string;
 }) {
   const [x, setX] = useState<string>(defaultX !== null && defaultX !== undefined ? String(defaultX) : "");
   const [y, setY] = useState<string>(defaultY !== null && defaultY !== undefined ? String(defaultY) : "");
@@ -60,7 +62,7 @@ export function PostMapCoords({
         type="button"
         className="map-picker-canvas"
         onClick={pick}
-        aria-label="Cliquer sur le plan pour positionner le poste"
+        aria-label={`Cliquer sur le plan pour positionner ${targetLabel}`}
       >
         <Image src={campus} alt="Plan de positionnement du campus" sizes="(max-width: 720px) 90vw, 420px" />
         {hasPin && (

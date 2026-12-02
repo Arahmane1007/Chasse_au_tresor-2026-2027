@@ -88,9 +88,15 @@ export const riddles = pgTable("riddles", {
   answers: text("answers").array().notNull(),
   clue: text("clue").notNull(),
   hideout: text("hideout"),
+  mapX: integer("map_x"),
+  mapY: integer("map_y"),
   requiredForFinale: boolean("required_for_finale").default(true).notNull(),
 }, (riddle) => [
   unique("riddles_id_edition_unique").on(riddle.id, riddle.editionId),
+  check("riddles_valid_map_point", sql`
+    (${riddle.mapX} IS NULL AND ${riddle.mapY} IS NULL) OR
+    (${riddle.mapX} IS NOT NULL AND ${riddle.mapY} IS NOT NULL AND ${riddle.mapX} BETWEEN 0 AND 100 AND ${riddle.mapY} BETWEEN 0 AND 100)
+  `),
 ]);
 
 export const riddleSolutions = pgTable("riddle_solutions", {

@@ -1156,6 +1156,56 @@ p {
   color: var(--muted);
 }
 
+.campus-map-qr {
+  border-radius: 7px;
+  width: auto;
+  min-width: 1.95rem;
+  padding: 0 0.3rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  background: #b57917;
+  color: #fffdf8;
+}
+
+.campus-map-qr[data-status="done"] {
+  background: #2b5469;
+  opacity: 0.88;
+}
+
+.campus-map-legend-qr {
+  list-style: none;
+  padding-inline-start: 0;
+  margin-top: 0.55rem;
+}
+
+.campus-map-legend-qr li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.campus-map-legend-qr li[data-solved="true"] {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.campus-map-legend-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.55rem;
+  height: 1.3rem;
+  padding: 0 0.28rem;
+  border-radius: 5px;
+  background: #b57917;
+  color: #fffdf8;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.campus-map-legend-badge[data-status="done"] {
+  background: #2b5469;
+}
+
 /* Invitation QR Card */
 .invitation-grid {
   display: grid;
