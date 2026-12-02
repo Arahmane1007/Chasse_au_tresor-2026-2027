@@ -61,19 +61,42 @@ export default async function Depart({ searchParams }: PageProps<"/depart">) {
     );
   }
 
-  const registration = params.mode === "inscription" && Boolean(edition);
+  const wantsRegistration = params.mode === "inscription";
+  if (wantsRegistration && !edition) {
+    return (
+      <SplitPage
+        sticker={hyene}
+        stickerAlt="Le Bouki tient une carte et une boussole."
+      >
+        <p className="eyebrow">Inscription chef</p>
+        <h1>Inscriptions non ouvertes</h1>
+        <p className="lede">
+          Aucune édition n’est actuellement ouverte aux inscriptions depuis cette adresse.
+        </p>
+        <p className="game-warning" style={{ marginBottom: "1.25rem" }}>
+          Si plusieurs éditions sont en préparation, scanne le <strong>QR de départ</strong> de ton édition. Si aucune édition n’existe encore, connecte-toi en administrateur pour la créer dans <strong>/admin</strong>.
+        </p>
+        <div className="stack">
+          <Link className="game-button game-button-full" href={login}>Aller à la connexion</Link>
+          <QrScannerButton label="Scanner un QR" variant="secondary" fullWidth />
+        </div>
+      </SplitPage>
+    );
+  }
+
+  const registration = wantsRegistration && Boolean(edition);
   return (
     <SplitPage
       sticker={hyene}
       stickerAlt="Le Bouki tient une carte et une boussole."
     >
-      <p className="eyebrow">{registration ? "Compte du chef" : "Accès à la chasse"}</p>
+      <p className="eyebrow">{registration ? "Étape 1 · Inscription chef" : "Accès à la chasse"}</p>
       <h1>{registration ? "Créer ton compte de chef" : "Connexion à la chasse"}</h1>
       {selected && edition && <p className="pill pill-gold" style={{ marginBottom: "0.75rem" }}>{edition.title}</p>}
       <p className="lede">
         {registration
-          ? "Ton compte te permet de créer ton équipe et de la retrouver sur un autre téléphone."
-          : "Connecte-toi en tant que chef d’équipe, boss ou organisateur."}
+          ? "Crée un nouveau compte de chef d’équipe. À l’étape suivante, tu choisiras le nom de ton équipe et recevras le QR pour tes coéquipiers."
+          : "Connecte-toi avec un compte existant (chef d’équipe, boss, boss final ou administrateur)."}
       </p>
       {edition && (
         <nav className="mode-switch" aria-label="Mode d’accès">
